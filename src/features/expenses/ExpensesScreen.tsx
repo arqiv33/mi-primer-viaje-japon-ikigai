@@ -158,7 +158,7 @@ export function ExpensesScreen({ viaje, diaIndex, etiquetaDia, hayDias, gastos, 
                     type="button"
                     onClick={() => onBorrar(g.id)}
                     aria-label={`Eliminar ${g.concepto}`}
-                    className="text-tinta2 hover:text-acento"
+                    className="solo-editor text-tinta2 hover:text-acento"
                   >
                     <Trash2 size={16} aria-hidden="true" />
                   </button>
@@ -168,7 +168,7 @@ export function ExpensesScreen({ viaje, diaIndex, etiquetaDia, hayDias, gastos, 
           </ul>
 
           {/* Alta de gasto */}
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
+          <div className="solo-editor mt-4 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
             <input
               value={concepto}
               onChange={(e) => setConcepto(e.target.value)}
@@ -187,7 +187,7 @@ export function ExpensesScreen({ viaje, diaIndex, etiquetaDia, hayDias, gastos, 
               disabled={!hayDias}
             />
           </div>
-          <Button bloque className="mt-2" icono={<Plus size={18} />} onClick={registrar} disabled={!hayDias}>
+          <Button bloque className="solo-editor mt-2" icono={<Plus size={18} />} onClick={registrar} disabled={!hayDias}>
             Registrar gasto
           </Button>
         </Tarjeta>

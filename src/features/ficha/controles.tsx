@@ -19,6 +19,7 @@ export function Chip({
     <button
       type="button"
       aria-pressed={activo}
+      data-editable
       onClick={onClick}
       className="rounded-full border px-3.5 py-2 text-left text-sm font-semibold transition"
       style={{
@@ -51,6 +52,7 @@ export function Stepper({
       <button
         type="button"
         aria-label={`Quitar: ${etiqueta}`}
+        data-editable
         disabled={valor <= min}
         onClick={() => onChange(valor - 1)}
         className="flex h-10 w-10 items-center justify-center rounded-xl border border-borde bg-tarjeta text-tinta disabled:opacity-40"
@@ -61,6 +63,7 @@ export function Stepper({
       <button
         type="button"
         aria-label={`Agregar: ${etiqueta}`}
+        data-editable
         disabled={valor >= max}
         onClick={() => onChange(valor + 1)}
         className="flex h-10 w-10 items-center justify-center rounded-xl border border-borde bg-tarjeta text-tinta disabled:opacity-40"
@@ -87,6 +90,7 @@ export function Interruptor({
     <button
       type="button"
       role="switch"
+      data-editable
       aria-checked={activo}
       onClick={() => onChange(!activo)}
       className="flex w-full items-center justify-between gap-4 rounded-xl border border-borde bg-superficie p-3 text-left"

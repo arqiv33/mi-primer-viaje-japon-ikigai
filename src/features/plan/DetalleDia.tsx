@@ -96,6 +96,7 @@ export function DetalleDia({
                   key={id}
                   type="button"
                   aria-pressed={activo}
+                  data-editable
                   onClick={() => onActualizar({ ciudad: id })}
                   className="flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition"
                   style={{
@@ -158,7 +159,7 @@ export function DetalleDia({
         </section>
 
         {/* Agregar parada */}
-        <Tarjeta className="space-y-4">
+        <Tarjeta className="solo-editor space-y-4">
           <Etiqueta>Agregar parada</Etiqueta>
           <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2">
             <input

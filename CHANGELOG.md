@@ -1,5 +1,23 @@
 # Registro de cambios
 
+## 0.4.0 · Mapa en pixel art, base de datos y enlace para el cliente
+
+- Ciudades: Sapporo, Hakodate y Utsunomiya.
+- Mapa en pixel art, con zoom y arrastre. Cada ciudad del viaje tiene un enlace a Google Maps.
+- Código de itinerario (IKG-XXXX-XXXX) para identificar a cada cliente.
+- Guardado automático en Google Sheets con Google Apps Script (ver backend/README.md).
+- Enlace para el cliente en modo solo lectura. Solo el editor puede cambiar la información.
+
+## 0.3.0 · Ficha detallada, mapa kawaii y redes sociales
+
+- Menores de 12 años: número de menores y edad de cada uno. Los menores cuentan como pax; a partir de 12 años se cuentan como adultos. Los adultos se calculan solos.
+- Atracciones con reserva especial: Acuario de Osaka, Sanrio Puroland, Legoland, Kirby Café (Fukuoka y Tokio), Pokémon Café (Osaka y Tokio), FujiQ Highland y todos los TeamLab (Borderless, Planets y Biovortex).
+- Experiencias con reserva: Daikoku PA, Tren a Kawaguchiko, Bus a Shirakawago y Tren a Takayama.
+- Ciudades principales: Kobe, Himeji, Takayama, Kanazawa y Ciudad Narita. Se agregó Fujiyoshida para ubicar FujiQ.
+- Mapa kawaii: mar con olas, espuma en la costa, Monte Fuji y zoom con botones y arrastre. Al acercar se centra en las ciudades del viaje.
+- Encabezado con los enlaces a TikTok, Instagram, Facebook y la comunidad de Facebook.
+- Recomendaciones de Ikigai debajo del mapa.
+
 ## 0.2.0 · Ficha ampliada
 
 - Tipo de servicio contratado: Itinerario Light (うめ, Ciruelo) o Itinerario Full (たけ, Bambú).

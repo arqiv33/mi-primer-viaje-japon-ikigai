@@ -6,16 +6,25 @@ export type CiudadPrincipalId =
   | 'tokio'
   | 'kioto'
   | 'osaka'
+  | 'kobe'
+  | 'himeji'
   | 'hiroshima'
   | 'miyajima'
   | 'fukuoka'
+  | 'sapporo'
+  | 'hakodate'
   | 'nara'
   | 'nikko'
+  | 'utsunomiya'
   | 'kamakura'
   | 'hakone'
-  | 'shirakawago'
   | 'kawaguchiko'
-  | 'nagoya';
+  | 'fujiyoshida'
+  | 'shirakawago'
+  | 'takayama'
+  | 'kanazawa'
+  | 'nagoya'
+  | 'narita';
 
 /** Tipo de servicio contratado. Cadena vacía si aún no se ha elegido. */
 export type TipoServicio = 'light' | 'full' | '';
@@ -66,10 +75,12 @@ export interface Ficha {
   nacionalidad: string;
   servicio: TipoServicio;
   concierge: boolean;
-  /** Número de pax (personas que viajan). */
+  /** Número de pax: total de personas que viajan (adultos + menores). */
   pax: number;
-  /** Cuántos de los pax son adultos. */
-  adultos: number;
+  /** Menores de 12 años. Cuentan como pax. A partir de 12 años se cuentan como adultos. */
+  menores: number;
+  /** Edad de cada menor, en orden (Menor 1, Menor 2…). Texto para permitir campos vacíos. */
+  edadesMenores: string[];
   /** Edad de cada adulto, en orden (Pax 1, Pax 2…). Texto para permitir campos vacíos. */
   edadesAdultos: string[];
   vuelo: { llegada: TramoVuelo; salida: TramoVuelo };

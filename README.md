@@ -4,7 +4,7 @@ Webapp para planear y llevar un viaje a Japón desde el celular: ficha de la per
 
 > **Estado:** fase de interfaz. Las pantallas funcionan con datos de ejemplo ficticios. La persistencia, la lógica de presupuesto y los servicios (traducción con IA, clima, voz) llegan en las siguientes fases.
 
-Mascota: **Iki**, el perro shiba de Ikigai.
+Mascota: **Iki**, el perro shiba de Ikigai. Redes sociales de Ikigai en el encabezado.
 
 ## Requisitos
 
@@ -31,7 +31,7 @@ npm run preview
 
 | Pantalla | Qué hace |
 |---|---|
-| **Ficha** | Datos de la persona viajera: nombre, nacionalidad, tipo de servicio (Light o Full) y Concierge, número de pax y edades de los adultos, itinerario de vuelo (llegada y salida), intereses principales, ciudades y un mapa de Japón que se llena con lo elegido. Incluye notas generales del cliente. |
+| **Ficha** | Datos de la persona viajera: nombre, nacionalidad, tipo de servicio (Light o Full) y Concierge, número de pax, menores de 12 años y edades, itinerario de vuelo (llegada y salida), intereses principales, ciudades y un mapa de Japón con zoom. Incluye recomendaciones de Ikigai y notas generales del cliente. |
 | **Plan** | Primero se define la duración del viaje (salida y regreso). Con esas fechas se crea el plan general día a día. Al abrir un día se elige su ciudad, se le pone título y se agregan o quitan paradas. |
 | **Traductor** | Frases guardadas en japonés, con romaji y vista en grande. Funciona sin internet. |
 | **Transporte** | Horarios orientativos y trayectos guardados, con su precio en yenes y su equivalente en pesos. |
@@ -40,11 +40,20 @@ npm run preview
 
 El orden de uso es: **Ficha → Plan (duración, después plan general) → resto de pantallas**.
 
+## Base de datos y enlace para el cliente
+
+Cada itinerario tiene un código (IKG-XXXX-XXXX). Los cambios se guardan con Google Sheets y Google Apps Script. Las instrucciones paso a paso están en **backend/README.md**.
+
+- Con la clave de edición, puedes modificar el itinerario.
+- El enlace para el cliente (con `&espejo=1`) muestra el mismo itinerario en solo lectura.
+
 ## Estructura
 
 ```
 src/
-├── App.tsx                  Estado de la aplicación y navegación
+├── App.tsx                  Estado de la aplicación, guardado y navegación
+├── config/backend.ts        Dirección del backend (Google Apps Script)
+├── services/itinerarios.ts  Lectura y guardado de itinerarios
 ├── main.tsx                 Punto de entrada y fuentes
 ├── vite-env.d.ts            Declaraciones de imágenes
 ├── assets/                  Logotipo de Ikigai e Iki, la mascota
@@ -82,6 +91,10 @@ src/
 `src/data/trip.example.ts` contiene **datos ficticios**. Es la plantilla pública del repositorio.
 
 Los datos reales del viaje (nombre, fechas, reservas) deben ir en un archivo privado, por ejemplo `src/data/trip.private.ts`. Ese archivo está en `.gitignore`, así que no se sube a GitHub. Para usarlo, cambia el import en `App.tsx` en la fase de persistencia.
+
+## Backend
+
+La carpeta **backend/** contiene el código para Google Apps Script y su guía de configuración.
 
 ## Subir el proyecto a GitHub
 

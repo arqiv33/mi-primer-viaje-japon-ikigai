@@ -84,3 +84,22 @@
 .sin-barra {
   scrollbar-width: none;
 }
+
+/*
+ * Modo cliente (espejo): el mismo itinerario, sin posibilidad de cambiarlo.
+ * Los campos y los controles de edición quedan inactivos u ocultos.
+ */
+[data-lectura='true'] input,
+[data-lectura='true'] select,
+[data-lectura='true'] textarea,
+[data-lectura='true'] [data-editable] {
+  pointer-events: none;
+}
+[data-lectura='true'] input,
+[data-lectura='true'] select,
+[data-lectura='true'] textarea {
+  opacity: 0.9;
+}
+[data-lectura='true'] .solo-editor {
+  display: none !important;
+}

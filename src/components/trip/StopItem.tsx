@@ -32,6 +32,7 @@ export function StopItem({ parada, color, hecha, onAlternar, onEliminar }: Props
           type="button"
           onClick={onAlternar}
           aria-pressed={hecha}
+          data-editable
           aria-label={hecha ? `Desmarcar ${parada.titulo}` : `Marcar ${parada.titulo} como hecha`}
           className="flex h-7 w-7 items-center justify-center rounded-full border-2 transition"
           style={{
@@ -46,7 +47,7 @@ export function StopItem({ parada, color, hecha, onAlternar, onEliminar }: Props
             type="button"
             onClick={onEliminar}
             aria-label={`Eliminar ${parada.titulo}`}
-            className="text-tinta2 hover:text-acento"
+            className="solo-editor text-tinta2 hover:text-acento"
           >
             <Trash2 size={16} aria-hidden="true" />
           </button>

@@ -122,17 +122,18 @@ export const fichaEjemplo: Ficha = {
   nacionalidad: 'Mexicana',
   servicio: 'full',
   concierge: true,
-  pax: 2,
-  adultos: 2,
+  pax: 3,
+  menores: 1,
+  edadesMenores: ['7'],
   edadesAdultos: ['34', '31'],
   vuelo: {
     llegada: { fecha: '2027-05-09', hora: '07:05', aeropuerto: 'HND' },
     salida: { fecha: '2027-05-21', hora: '10:25', aeropuerto: 'KIX' },
   },
   interesesGenerales: ['Gastronomía', 'Historia y templos', 'Onsen y relajación'],
-  atracciones: ['museo-ghibli', 'teamlab-tokio'],
+  atracciones: ['museo-ghibli', 'teamlab-borderless'],
   ciudades: ['tokio', 'kioto', 'osaka', 'hakone'],
-  notas: 'Cliente de ejemplo. Prefiere hoteles con baño privado y reservar con anticipación las atracciones.',
+  notas: 'Cliente de ejemplo. Viaja con un menor de 7 años. Prefiere hoteles con baño privado y reservar con anticipación las atracciones.',
 };
 
 /** Duración de ejemplo. Los días intermedios se crean automáticamente. */

@@ -1,21 +1,64 @@
 import { ATRACCIONES } from '../data/catalogos';
 import type { CiudadPrincipalId, Ficha } from '../types/trip';
 
+/** Ficha en blanco para un cliente nuevo. */
+export function fichaVacia(): Ficha {
+  const vacia = { llegada: { fecha: '', hora: '', aeropuerto: '' }, salida: { fecha: '', hora: '', aeropuerto: '' } };
+  return {
+    nombre: '',
+    nacionalidad: '',
+    servicio: '',
+    concierge: false,
+    pax: 1,
+    menores: 0,
+    edadesMenores: [],
+    edadesAdultos: [''],
+    vuelo: vacia,
+    interesesGenerales: [],
+    atracciones: [],
+    ciudades: [],
+    notas: '',
+  };
+}
+
 /** Máximo de pax que admite la ficha. */
 export const MAX_PAX = 10;
 
-/** Cambia el número de pax y ajusta adultos y edades si ya no caben. */
-export function ajustarPax(f: Ficha, pax: number): Ficha {
-  const total = Math.min(MAX_PAX, Math.max(1, pax));
-  const adultos = Math.min(f.adultos, total);
-  return { ...f, pax: total, adultos, edadesAdultos: f.edadesAdultos.slice(0, adultos) };
+/** Edad a partir de la cual un menor se cuenta como adulto. */
+export const EDAD_ADULTO = 12;
+
+/** Ajusta una lista de textos al tamaño indicado, rellenando con cadenas vacías. */
+function ajustarLista(lista: string[], n: number): string[] {
+  return Array.from({ length: n }, (_, i) => lista[i] ?? '');
 }
 
-/** Cambia el número de adultos (no puede superar a los pax) y ajusta la lista de edades. */
-export function ajustarAdultos(f: Ficha, adultos: number): Ficha {
-  const total = Math.min(f.pax, Math.max(0, adultos));
-  const edades = Array.from({ length: total }, (_, i) => f.edadesAdultos[i] ?? '');
-  return { ...f, adultos: total, edadesAdultos: edades };
+/** Cantidad de adultos: pax menos menores. */
+export function adultosDe(f: Ficha): number {
+  return f.pax - f.menores;
+}
+
+/** Cambia el número de pax y ajusta menores, edades de menores y de adultos. */
+export function ajustarPax(f: Ficha, pax: number): Ficha {
+  const total = Math.min(MAX_PAX, Math.max(1, pax));
+  const menores = Math.min(f.menores, total);
+  return {
+    ...f,
+    pax: total,
+    menores,
+    edadesMenores: ajustarLista(f.edadesMenores, menores),
+    edadesAdultos: ajustarLista(f.edadesAdultos, total - menores),
+  };
+}
+
+/** Cambia el número de menores (no puede superar a los pax). Los adultos se recalculan solos. */
+export function ajustarMenores(f: Ficha, menores: number): Ficha {
+  const total = Math.min(f.pax, Math.max(0, menores));
+  return {
+    ...f,
+    menores: total,
+    edadesMenores: ajustarLista(f.edadesMenores, total),
+    edadesAdultos: ajustarLista(f.edadesAdultos, f.pax - total),
+  };
 }
 
 /**

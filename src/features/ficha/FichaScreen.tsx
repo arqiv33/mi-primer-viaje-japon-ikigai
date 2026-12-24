@@ -6,14 +6,15 @@ import {
   INTERESES_GENERALES,
   SERVICIOS,
   etiquetaAeropuerto,
-  nombreCiudad,
+  etiquetaAtraccion,
 } from '../../data/catalogos';
 import type { Ficha, TipoServicio } from '../../types/trip';
-import { MAX_PAX, ajustarAdultos, ajustarPax, ciudadesDelMapa } from '../../lib/ficha';
+import { EDAD_ADULTO, MAX_PAX, adultosDe, ajustarMenores, ajustarPax, ciudadesDelMapa } from '../../lib/ficha';
 import { fechaLarga } from '../../lib/format';
 import { campo, Chip, Interruptor, Stepper } from './controles';
 import { SeccionVuelo } from './SeccionVuelo';
 import { MapaJapon } from './MapaJapon';
+import { RecomendacionesIkigai } from './RecomendacionesIkigai';
 
 interface Props {
   ficha: Ficha;
@@ -25,7 +26,12 @@ function alternar<T>(lista: T[], valor: T): T[] {
   return lista.includes(valor) ? lista.filter((x) => x !== valor) : [...lista, valor];
 }
 
-/** Ficha de la persona viajera: datos, vuelos, intereses, ciudades, mapa y notas. */
+/** Solo dígitos, máximo tres cifras. */
+function soloEdad(valor: string): string {
+  return valor.replace(/\D/g, '').slice(0, 3);
+}
+
+/** Ficha de la persona viajera: datos, vuelos, intereses, ciudades, mapa, recomendaciones y notas. */
 export function FichaScreen({ ficha, onCambiar }: Props) {
   const set = <K extends keyof Ficha>(clave: K, valor: Ficha[K]) => onCambiar({ ...ficha, [clave]: valor });
 
@@ -34,12 +40,19 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
   const reservas = ATRACCIONES.filter((a) => a.tipo === 'reserva');
   const experiencias = ATRACCIONES.filter((a) => a.tipo === 'experiencia');
 
+  const adultos = adultosDe(ficha);
   const llegada = ficha.vuelo.llegada;
   const salida = ficha.vuelo.salida;
 
-  function cambiarEdad(indice: number, valor: string) {
+  function cambiarEdadMenor(indice: number, valor: string) {
+    const edades = [...ficha.edadesMenores];
+    edades[indice] = soloEdad(valor);
+    set('edadesMenores', edades);
+  }
+
+  function cambiarEdadAdulto(indice: number, valor: string) {
     const edades = [...ficha.edadesAdultos];
-    edades[indice] = valor.replace(/\D/g, '').slice(0, 3);
+    edades[indice] = soloEdad(valor);
     set('edadesAdultos', edades);
   }
 
@@ -53,8 +66,8 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
           <Etiqueta>Resumen</Etiqueta>
           <p className="mt-3 text-lg font-bold text-indigo">{ficha.nombre || 'Sin nombre'}</p>
           <p className="mt-1 text-sm text-tinta2">
-            {ficha.nacionalidad || 'Nacionalidad por definir'} · {ficha.pax} pax ·{' '}
-            {ficha.adultos} {ficha.adultos === 1 ? 'adulto' : 'adultos'}
+            {ficha.nacionalidad || 'Nacionalidad por definir'} · {ficha.pax} pax · {adultos}{' '}
+            {adultos === 1 ? 'adulto' : 'adultos'} · {ficha.menores} {ficha.menores === 1 ? 'menor' : 'menores'}
           </p>
           <p className="mt-1 text-sm text-tinta2">
             {servicio ? `${servicio.nombre} · ${servicio.japones} (${servicio.traduccion})` : 'Servicio por definir'}
@@ -86,11 +99,7 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
 
           <label className="block space-y-1.5">
             <span className="text-sm font-semibold text-tinta">Tipo de servicio contratado</span>
-            <select
-              className={campo}
-              value={ficha.servicio}
-              onChange={(e) => set('servicio', e.target.value as TipoServicio)}
-            >
+            <select className={campo} value={ficha.servicio} onChange={(e) => set('servicio', e.target.value as TipoServicio)}>
               <option value="">Selecciona un servicio</option>
               {SERVICIOS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -109,41 +118,74 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
 
           <div className="space-y-1.5">
             <span className="text-sm font-semibold text-tinta">Número de pax</span>
-            <Stepper
-              valor={ficha.pax}
-              min={1}
-              max={MAX_PAX}
-              onChange={(v) => onCambiar(ajustarPax(ficha, v))}
-              etiqueta="pax"
-            />
+            <Stepper valor={ficha.pax} min={1} max={MAX_PAX} onChange={(v) => onCambiar(ajustarPax(ficha, v))} etiqueta="pax" />
+            <p className="text-xs text-tinta2">Incluye adultos y menores.</p>
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-sm font-semibold text-tinta">Número de adultos</span>
+            <span className="text-sm font-semibold text-tinta">Número de menores (menores de 12 años)</span>
             <Stepper
-              valor={ficha.adultos}
+              valor={ficha.menores}
               min={0}
               max={ficha.pax}
-              onChange={(v) => onCambiar(ajustarAdultos(ficha, v))}
-              etiqueta="adultos"
+              onChange={(v) => onCambiar(ajustarMenores(ficha, v))}
+              etiqueta="menores"
             />
+            <p className="text-xs text-tinta2">A partir de 12 años, la persona se cuenta como adulto.</p>
           </div>
+
+          <div className="rounded-xl bg-superficie px-4 py-3">
+            <p className="text-sm font-semibold text-tinta">
+              Adultos: <span className="text-indigo [font-variant-numeric:tabular-nums]">{adultos}</span>
+            </p>
+            <p className="text-xs text-tinta2">Se calcula solo: pax menos menores.</p>
+          </div>
+
+          {ficha.edadesMenores.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-sm font-semibold text-tinta">Edad de los menores</p>
+              {ficha.edadesMenores.map((edad, i) => {
+                const numero = Number(edad);
+                const aviso = edad !== '' && numero >= EDAD_ADULTO ? 'A partir de 12 años se cuenta como adulto.' : '';
+                return (
+                  <label key={`m${i}`} className="block space-y-1.5">
+                    <span className="text-sm font-semibold text-tinta">Menor {i + 1}: edad</span>
+                    <input
+                      inputMode="numeric"
+                      className={`${campo} [font-variant-numeric:tabular-nums]`}
+                      value={edad}
+                      onChange={(e) => cambiarEdadMenor(i, e.target.value)}
+                      placeholder="Ej. 7"
+                      aria-label={`Menor ${i + 1}: edad`}
+                    />
+                    {aviso && <span className="text-xs font-semibold text-acento">{aviso}</span>}
+                  </label>
+                );
+              })}
+            </div>
+          )}
 
           {ficha.edadesAdultos.length > 0 && (
             <div className="space-y-3">
-              {ficha.edadesAdultos.map((edad, i) => (
-                <label key={i} className="block space-y-1.5">
-                  <span className="text-sm font-semibold text-tinta">Pax {i + 1}: edad</span>
-                  <input
-                    inputMode="numeric"
-                    className={`${campo} [font-variant-numeric:tabular-nums]`}
-                    value={edad}
-                    onChange={(e) => cambiarEdad(i, e.target.value)}
-                    placeholder="Ej. 34"
-                    aria-label={`Pax ${i + 1}: edad`}
-                  />
-                </label>
-              ))}
+              <p className="text-sm font-semibold text-tinta">Edad de los adultos</p>
+              {ficha.edadesAdultos.map((edad, i) => {
+                const numero = Number(edad);
+                const aviso = edad !== '' && numero < EDAD_ADULTO ? 'Menor de 12 años: cuéntalo como menor.' : '';
+                return (
+                  <label key={`a${i}`} className="block space-y-1.5">
+                    <span className="text-sm font-semibold text-tinta">Pax {i + 1}: edad</span>
+                    <input
+                      inputMode="numeric"
+                      className={`${campo} [font-variant-numeric:tabular-nums]`}
+                      value={edad}
+                      onChange={(e) => cambiarEdadAdulto(i, e.target.value)}
+                      placeholder="Ej. 34"
+                      aria-label={`Pax ${i + 1}: edad`}
+                    />
+                    {aviso && <span className="text-xs font-semibold text-acento">{aviso}</span>}
+                  </label>
+                );
+              })}
             </div>
           )}
         </Tarjeta>
@@ -182,7 +224,7 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
                   activo={ficha.atracciones.includes(a.id)}
                   onClick={() => set('atracciones', alternar(ficha.atracciones, a.id))}
                 >
-                  {a.nombre} ({nombreCiudad(a.ciudad)})
+                  {etiquetaAtraccion(a)}
                 </Chip>
               ))}
             </div>
@@ -197,7 +239,7 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
                   activo={ficha.atracciones.includes(a.id)}
                   onClick={() => set('atracciones', alternar(ficha.atracciones, a.id))}
                 >
-                  {a.nombre} ({nombreCiudad(a.ciudad)})
+                  {etiquetaAtraccion(a)}
                 </Chip>
               ))}
             </div>
@@ -229,6 +271,9 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
           <Etiqueta>Mapa del viaje</Etiqueta>
           <MapaJapon elegidas={[...elegidas]} porAtraccion={[...porAtraccion]} />
         </Tarjeta>
+
+        {/* Recomendaciones debajo del mapa */}
+        <RecomendacionesIkigai />
 
         {/* Notas */}
         <Tarjeta className="space-y-3">

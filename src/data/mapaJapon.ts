@@ -28,7 +28,12 @@ export const ISLAS: Record<string, [number, number][]> = {
     [132.0, 33.5], [132.8, 33.9], [133.5, 34.3], [134.2, 34.3], [134.7, 34.2], [134.6, 33.8],
     [134.2, 33.3], [133.5, 33.5], [132.9, 32.8], [132.5, 33.1],
   ],
+  sado: [[138.25, 37.85], [138.55, 37.8], [138.7, 38.1], [138.5, 38.3], [138.25, 38.1]],
+  awaji: [[134.7, 34.6], [135.0, 34.5], [135.0, 34.2], [134.7, 34.2]],
 };
+
+/** Ubicación aproximada del Monte Fuji. */
+export const FUJI = { lon: 138.73, lat: 35.36 };
 
 /** Tamaño del lienzo y escala de proyección. */
 export const VIEW = { ancho: 270, alto: 300, lonMin: 129.2, latMax: 46.0, escala: 19 };
