@@ -1,6 +1,25 @@
 /** Identificador de ciudad o bloque del viaje. 'vuelo' es un día de desplazamiento. */
 export type CiudadId = 'vuelo' | 'tokio' | 'hakone' | 'kioto' | 'osaka';
 
+/** Ciudades que pueden elegirse como interés principal y aparecer en el mapa de la Ficha. */
+export type CiudadPrincipalId =
+  | 'tokio'
+  | 'kioto'
+  | 'osaka'
+  | 'hiroshima'
+  | 'miyajima'
+  | 'fukuoka'
+  | 'nara'
+  | 'nikko'
+  | 'kamakura'
+  | 'hakone'
+  | 'shirakawago'
+  | 'kawaguchiko'
+  | 'nagoya';
+
+/** Tipo de servicio contratado. Cadena vacía si aún no se ha elegido. */
+export type TipoServicio = 'light' | 'full' | '';
+
 export interface Ciudad {
   nombre: string;
   jp: string;
@@ -31,15 +50,35 @@ export interface Plan {
   dias: DiaViaje[];
 }
 
+/** Un tramo del itinerario de vuelo: llegada o salida. */
+export interface TramoVuelo {
+  /** Fecha ISO AAAA-MM-DD, o cadena vacía. */
+  fecha: string;
+  /** Hora "HH:MM", o cadena vacía. */
+  hora: string;
+  /** Código IATA del aeropuerto (ej. "NRT"), o cadena vacía. */
+  aeropuerto: string;
+}
+
 /** Ficha de la persona viajera: datos generales para armar el itinerario. */
 export interface Ficha {
   nombre: string;
   nacionalidad: string;
-  pasajeros: number;
-  /** Código IATA del aeropuerto de llegada (ej. "NRT"). Vacío si aún no se define. */
-  aeropuertoLlegada: string;
-  horaLlegada: string;
-  intereses: string[];
+  servicio: TipoServicio;
+  concierge: boolean;
+  /** Número de pax (personas que viajan). */
+  pax: number;
+  /** Cuántos de los pax son adultos. */
+  adultos: number;
+  /** Edad de cada adulto, en orden (Pax 1, Pax 2…). Texto para permitir campos vacíos. */
+  edadesAdultos: string[];
+  vuelo: { llegada: TramoVuelo; salida: TramoVuelo };
+  interesesGenerales: string[];
+  /** Ids de las atracciones elegidas (ver catalogos.ts). */
+  atracciones: string[];
+  /** Ciudades elegidas como interés principal. */
+  ciudades: CiudadPrincipalId[];
+  notas: string;
 }
 
 export interface Alojamiento {

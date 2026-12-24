@@ -31,7 +31,7 @@ npm run preview
 
 | Pantalla | Qué hace |
 |---|---|
-| **Ficha** | Datos de la persona viajera: nombre, nacionalidad, número de pasajeros, aeropuerto y horario de llegada, e intereses principales. |
+| **Ficha** | Datos de la persona viajera: nombre, nacionalidad, tipo de servicio (Light o Full) y Concierge, número de pax y edades de los adultos, itinerario de vuelo (llegada y salida), intereses principales, ciudades y un mapa de Japón que se llena con lo elegido. Incluye notas generales del cliente. |
 | **Plan** | Primero se define la duración del viaje (salida y regreso). Con esas fechas se crea el plan general día a día. Al abrir un día se elige su ciudad, se le pone título y se agregan o quitan paradas. |
 | **Traductor** | Frases guardadas en japonés, con romaji y vista en grande. Funciona sin internet. |
 | **Transporte** | Horarios orientativos y trayectos guardados, con su precio en yenes y su equivalente en pesos. |
@@ -98,6 +98,16 @@ git push -u origin main
 ```
 
 Después, desde cualquier equipo basta con `git clone` para empezar y `git pull` para actualizar.
+
+## Publicar como webapp (GitHub Pages)
+
+El workflow `.github/workflows/pages.yml` compila la app y la publica en cada `push` a `main`.
+
+1. En GitHub, entra a **Settings → Pages**.
+2. En **Build and deployment**, elige **Source: GitHub Actions**.
+3. Cada cambio que subas a `main` se publica solo. La dirección será `https://TU-USUARIO.github.io/mi-primer-viaje-japon-ikigai/`.
+
+GitHub Pages gratuito solo funciona con repositorios **públicos**. Por eso la plantilla pública usa datos ficticios. Los datos reales no deben subirse al repositorio.
 
 ## Integración continua
 

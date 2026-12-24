@@ -120,10 +120,19 @@ export const viaje: Viaje = {
 export const fichaEjemplo: Ficha = {
   nombre: 'María López',
   nacionalidad: 'Mexicana',
-  pasajeros: 2,
-  aeropuertoLlegada: 'NRT',
-  horaLlegada: '15:40',
-  intereses: ['Gastronomía', 'Historia y templos', 'Onsen y relajación'],
+  servicio: 'full',
+  concierge: true,
+  pax: 2,
+  adultos: 2,
+  edadesAdultos: ['34', '31'],
+  vuelo: {
+    llegada: { fecha: '2027-05-09', hora: '07:05', aeropuerto: 'HND' },
+    salida: { fecha: '2027-05-21', hora: '10:25', aeropuerto: 'KIX' },
+  },
+  interesesGenerales: ['Gastronomía', 'Historia y templos', 'Onsen y relajación'],
+  atracciones: ['museo-ghibli', 'teamlab-tokio'],
+  ciudades: ['tokio', 'kioto', 'osaka', 'hakone'],
+  notas: 'Cliente de ejemplo. Prefiere hoteles con baño privado y reservar con anticipación las atracciones.',
 };
 
 /** Duración de ejemplo. Los días intermedios se crean automáticamente. */
