@@ -1,0 +1,116 @@
+# Mi primer viaje a Japón · Ikigai
+
+Webapp para planear y llevar un viaje a Japón desde el celular: ficha de la persona viajera, plan día a día, traductor de frases, transporte, hospedaje y gastos. Pensada para usarse sin internet en lo esencial.
+
+> **Estado:** fase de interfaz. Las pantallas funcionan con datos de ejemplo ficticios. La persistencia, la lógica de presupuesto y los servicios (traducción con IA, clima, voz) llegan en las siguientes fases.
+
+Mascota: **Iki**, el perro shiba de Ikigai.
+
+## Requisitos
+
+- Node.js 20 o superior
+- npm (se instala con Node)
+
+## Instalación y ejecución local
+
+```bash
+npm install
+npm run dev
+```
+
+Abre la dirección que aparece en la terminal (por ejemplo `http://localhost:5173`).
+
+Para revisar tipos y generar la versión de producción:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Pantallas
+
+| Pantalla | Qué hace |
+|---|---|
+| **Ficha** | Datos de la persona viajera: nombre, nacionalidad, número de pasajeros, aeropuerto y horario de llegada, e intereses principales. |
+| **Plan** | Primero se define la duración del viaje (salida y regreso). Con esas fechas se crea el plan general día a día. Al abrir un día se elige su ciudad, se le pone título y se agregan o quitan paradas. |
+| **Traductor** | Frases guardadas en japonés, con romaji y vista en grande. Funciona sin internet. |
+| **Transporte** | Horarios orientativos y trayectos guardados, con su precio en yenes y su equivalente en pesos. |
+| **Hospedaje** | Alojamientos con fechas, dirección en japonés y enlace a Maps. |
+| **Gastos** | Conversor yenes ↔ pesos mexicanos, gastos del día y presupuesto total en MXN. |
+
+El orden de uso es: **Ficha → Plan (duración, después plan general) → resto de pantallas**.
+
+## Estructura
+
+```
+src/
+├── App.tsx                  Estado de la aplicación y navegación
+├── main.tsx                 Punto de entrada y fuentes
+├── vite-env.d.ts            Declaraciones de imágenes
+├── assets/                  Logotipo de Ikigai e Iki, la mascota
+├── styles/globals.css       Paleta "Washi & Torii" (tokens de color)
+├── types/trip.ts            Tipos: ficha, plan, días, paradas, alojamientos…
+├── data/
+│   ├── trip.example.ts      Datos de ejemplo (ficticios)
+│   └── catalogos.ts         Intereses y aeropuertos de la ficha
+├── lib/
+│   ├── plan.ts              Duración del viaje y generación del plan día a día
+│   └── format.ts            Fechas en español, yenes y pesos mexicanos
+├── components/
+│   ├── ui/                  Botón, tarjeta y tipografía
+│   ├── layout/              Encabezado y barra de navegación
+│   └── trip/                Cartel del día, tira de días y paradas
+└── features/
+    ├── ficha/               Ficha de la persona viajera
+    ├── plan/                Duración, plan general y vista de día
+    ├── translate/           Traductor
+    ├── transit/             Transporte
+    ├── hospedaje/           Hospedaje
+    └── expenses/            Gastos
+```
+
+## Decisiones de diseño
+
+- **Paleta "Washi & Torii".** Fondo `#F9F6F0`, tarjetas `#FFFFFF`, texto `#1C1E26`, texto secundario `#525866`, acción principal `#D93829`, cabeceras y navegación `#233D58`, confirmados `#3A7D5C` y bordes `#E2DDD3`. Los tonos intermedios (superficies y colores de ciudad) están marcados como derivados en `globals.css`.
+- **Tipografía sin patines.** Inter para la interfaz y Noto Sans JP para el japonés. Ambas se empaquetan con la app.
+- **Jerarquía por peso.** Títulos y cabeceras en 700, botones y etiquetas en 600, cuerpo en 400.
+- **Divisa.** Los importes en pesos mexicanos (MXN). El yen es la moneda de origen y el tipo de cambio es una referencia editable en `trip.example.ts` (`tasaYenPorMxn`).
+- **Idioma.** Español latino neutro con tuteo (tú). Se usa "celular", "boleto", "registrar" y "tomar" en lugar de las formas de España. No se usa vosotros.
+
+## Datos del viaje y privacidad
+
+`src/data/trip.example.ts` contiene **datos ficticios**. Es la plantilla pública del repositorio.
+
+Los datos reales del viaje (nombre, fechas, reservas) deben ir en un archivo privado, por ejemplo `src/data/trip.private.ts`. Ese archivo está en `.gitignore`, así que no se sube a GitHub. Para usarlo, cambia el import en `App.tsx` en la fase de persistencia.
+
+## Subir el proyecto a GitHub
+
+1. Crea un repositorio **privado** en GitHub con el nombre `mi-primer-viaje-japon-ikigai`.
+2. Desde la carpeta del proyecto:
+
+```bash
+git init
+git add .
+git commit -m "Versión de interfaz: ficha, plan, traductor, transporte, hospedaje y gastos"
+git branch -M main
+git remote add origin https://github.com/TU-USUARIO/mi-primer-viaje-japon-ikigai.git
+git push -u origin main
+```
+
+Después, desde cualquier equipo basta con `git clone` para empezar y `git pull` para actualizar.
+
+## Integración continua
+
+`.github/workflows/ci.yml` instala dependencias y compila el proyecto en cada `push` a `main` y en cada pull request. Si el build falla, GitHub lo marca en rojo.
+
+## Hoja de ruta
+
+1. **Interfaz** (en curso): pantallas, paleta, navegación y edición básica del plan.
+2. **Dominio**: rutas, próximas salidas, presupuesto y pruebas automáticas.
+3. **Persistencia**: guardado en el celular con esquema versionado.
+4. **Servicios**: traducción con IA, clima, tipo de cambio y voz, a través de un Worker propio.
+5. **Celular**: empaquetado con Capacitor para iOS.
+
+## Licencia
+
+Uso privado. Todos los derechos reservados.

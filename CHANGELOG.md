@@ -1,0 +1,11 @@
+# Registro de cambios
+
+## 0.1.0 · Interfaz inicial
+
+- Pantallas: Ficha, Plan, Traductor, Transporte, Hospedaje y Gastos.
+- Ficha de la persona viajera: nombre, nacionalidad, número de pasajeros, aeropuerto y horario de llegada, e intereses principales.
+- Plan: primero la duración del viaje (salida y regreso), después el plan general día a día. En cada día se elige la ciudad, se pone título y se agregan o quitan paradas.
+- Paleta "Washi & Torii" como tema único, con logotipo de Ikigai y la mascota Iki.
+- Divisa en pesos mexicanos (MXN); el yen se mantiene para el tipo de cambio.
+- Textos en español latino neutro con tuteo.
+- Pantalla "Casas" renombrada a "Hospedaje"; pantalla "Hoy" reemplazada por "Ficha".
