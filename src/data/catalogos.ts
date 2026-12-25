@@ -1,4 +1,4 @@
-import type { CiudadPrincipalId, MedioTransporte, TipoActividad } from '../types/trip';
+import type { CategoriaGasto, CiudadPrincipalId, MedioTransporte, TipoActividad } from '../types/trip';
 
 /** Catálogos de la Ficha y del plan. Se pueden ampliar sin tocar las pantallas. */
 
@@ -125,18 +125,48 @@ export const ATRACCIONES: readonly Atraccion[] = [
   { id: 'tren-takayama', nombre: 'Tren a Takayama', ciudad: 'takayama', tipo: 'experiencia' },
 ];
 
-/** Líneas de Shinkansen de JR más usadas. Se eligen en el menú de la pestaña JR Pass. */
-export const LINEAS_SHINKANSEN: readonly { id: string; nombre: string; tramo: string }[] = [
-  { id: 'tokaido', nombre: 'JR Tokaido Shinkansen', tramo: 'Tokio – Shin-Osaka' },
-  { id: 'sanyo', nombre: 'JR Sanyo Shinkansen', tramo: 'Shin-Osaka – Hakata' },
-  { id: 'kyushu', nombre: 'JR Kyushu Shinkansen', tramo: 'Hakata – Kagoshima-Chuo' },
-  { id: 'tohoku', nombre: 'JR Tohoku Shinkansen', tramo: 'Tokio – Shin-Aomori' },
-  { id: 'hokkaido', nombre: 'JR Hokkaido Shinkansen', tramo: 'Shin-Aomori – Shin-Hakodate-Hokuto' },
-  { id: 'joetsu', nombre: 'JR Joetsu Shinkansen', tramo: 'Tokio – Niigata' },
-  { id: 'hokuriku', nombre: 'JR Hokuriku Shinkansen', tramo: 'Tokio – Tsuruga' },
-  { id: 'yamagata', nombre: 'JR Yamagata Shinkansen', tramo: 'Fukushima – Shinjo' },
-  { id: 'akita', nombre: 'JR Akita Shinkansen', tramo: 'Morioka – Akita' },
-  { id: 'otra', nombre: 'Otra línea', tramo: 'Escribe la ruta a mano' },
+export interface LineaJr {
+  id: string;
+  nombre: string;
+  tramo: string;
+  grupo: 'shinkansen' | 'aeropuerto' | 'otra';
+  /** Costo de referencia en yenes. Es aproximado: confirmar en el sitio oficial de JR. */
+  costoSugeridoYen?: number;
+}
+
+/** Líneas de JR que se eligen en la pestaña JR Pass. */
+export const LINEAS_JR: readonly LineaJr[] = [
+  { id: 'tokaido', nombre: 'JR Tokaido Shinkansen', tramo: 'Tokio – Shin-Osaka', grupo: 'shinkansen' },
+  { id: 'sanyo', nombre: 'JR Sanyo Shinkansen', tramo: 'Shin-Osaka – Hakata', grupo: 'shinkansen' },
+  { id: 'kyushu', nombre: 'JR Kyushu Shinkansen', tramo: 'Hakata – Kagoshima-Chuo', grupo: 'shinkansen' },
+  { id: 'tohoku', nombre: 'JR Tohoku Shinkansen', tramo: 'Tokio – Shin-Aomori', grupo: 'shinkansen' },
+  { id: 'hokkaido', nombre: 'JR Hokkaido Shinkansen', tramo: 'Shin-Aomori – Shin-Hakodate-Hokuto', grupo: 'shinkansen' },
+  { id: 'joetsu', nombre: 'JR Joetsu Shinkansen', tramo: 'Tokio – Niigata', grupo: 'shinkansen' },
+  { id: 'hokuriku', nombre: 'JR Hokuriku Shinkansen', tramo: 'Tokio – Tsuruga', grupo: 'shinkansen' },
+  { id: 'yamagata', nombre: 'JR Yamagata Shinkansen', tramo: 'Fukushima – Shinjo', grupo: 'shinkansen' },
+  { id: 'akita', nombre: 'JR Akita Shinkansen', tramo: 'Morioka – Akita', grupo: 'shinkansen' },
+  {
+    id: 'narita-express',
+    nombre: 'JR Narita Express (N’EX)',
+    tramo: 'Aeropuerto de Narita – Tokio',
+    grupo: 'aeropuerto',
+    costoSugeridoYen: 3070,
+  },
+  {
+    id: 'haruka',
+    nombre: 'JR Haruka (Limited Express)',
+    tramo: 'Aeropuerto de Kansai – Shin-Osaka / Kioto',
+    grupo: 'aeropuerto',
+    costoSugeridoYen: 3000,
+  },
+  {
+    id: 'rapid-airport',
+    nombre: 'JR Rapid Airport',
+    tramo: 'Aeropuerto de Shin-Chitose – Sapporo',
+    grupo: 'aeropuerto',
+    costoSugeridoYen: 1070,
+  },
+  { id: 'otra', nombre: 'Otra línea', tramo: 'Escribe la ruta a mano', grupo: 'otra' },
 ];
 
 /** Precios del JR Pass en yenes, por duración. */
@@ -188,7 +218,26 @@ export function ciudadDeAeropuerto(codigo: string): CiudadPrincipalId | undefine
   return AEROPUERTOS.find((a) => a.codigo === codigo)?.ciudad;
 }
 
+/** Enlace de Google Maps que busca un texto (lugar, hospedaje o ciudad). Se abre en una pestaña nueva. */
+export function urlBusquedaMapa(texto: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${texto}, Japón`)}`;
+}
+
 /** Enlace de Google Maps que busca la ciudad. Se abre en una pestaña nueva. */
 export function urlGoogleMaps(nombre: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nombre}, Japón`)}`;
+}
+
+/** Categorías en las que se agrupan los gastos del viaje. */
+export const CATEGORIAS_GASTO: readonly { id: CategoriaGasto; nombre: string }[] = [
+  { id: 'transporte', nombre: 'Transporte' },
+  { id: 'tours', nombre: 'Tours' },
+  { id: 'museos', nombre: 'Museos y atracciones' },
+  { id: 'alimentacion', nombre: 'Alimentación' },
+  { id: 'souvenirs', nombre: 'Souvenirs' },
+  { id: 'servicios', nombre: 'Servicios (internet, seguros, etc.)' },
+];
+
+export function nombreCategoria(id: CategoriaGasto): string {
+  return CATEGORIAS_GASTO.find((c) => c.id === id)?.nombre ?? id;
 }

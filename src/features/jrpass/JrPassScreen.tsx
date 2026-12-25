@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2, ExternalLink } from 'lucide-react';
 import { PageHeader, Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import { Button } from '../../components/ui/Button';
-import { LINEAS_SHINKANSEN } from '../../data/catalogos';
+import { LINEAS_JR } from '../../data/catalogos';
 import { campo } from '../ficha/controles';
 import { evaluarPases, sumarRutas } from '../../lib/jrpass';
 import { yenes } from '../../lib/format';
@@ -29,7 +29,7 @@ export function JrPassScreen({
   onEliminar,
   onCambiarRecomendaciones,
 }: Props) {
-  const [lineaId, setLineaId] = useState(LINEAS_SHINKANSEN[0].id);
+  const [lineaId, setLineaId] = useState(LINEAS_JR[0].id);
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
   const [costo, setCosto] = useState('');
@@ -39,8 +39,15 @@ export function JrPassScreen({
   const pases = evaluarPases(total);
   const recomendado = pases.find((p) => p.viable);
 
+  /** Al elegir una línea de aeropuerto se sugiere su costo; el campo sigue siendo editable. */
+  function elegirLinea(id: string) {
+    setLineaId(id);
+    const linea = LINEAS_JR.find((l) => l.id === id);
+    setCosto(linea?.costoSugeridoYen ? String(linea.costoSugeridoYen) : '');
+  }
+
   function agregar() {
-    const linea = LINEAS_SHINKANSEN.find((l) => l.id === lineaId);
+    const linea = LINEAS_JR.find((l) => l.id === lineaId);
     if (!desde.trim() || !hasta.trim()) {
       setError('Escribe el origen y el destino.');
       return;
@@ -51,7 +58,7 @@ export function JrPassScreen({
       return;
     }
     onAgregar({
-      linea: linea?.id === 'otra' ? 'Otra línea' : (linea?.nombre ?? 'Shinkansen'),
+      linea: linea?.id === 'otra' ? 'Otra línea' : (linea?.nombre ?? 'Ruta JR'),
       desde: desde.trim(),
       hasta: hasta.trim(),
       costoYen,
@@ -127,13 +134,35 @@ export function JrPassScreen({
           <div className="solo-editor space-y-3">
             <label className="block space-y-1.5">
               <span className="text-sm font-semibold text-tinta">Ruta de Shinkansen</span>
-              <select className={campo} value={lineaId} onChange={(e) => setLineaId(e.target.value)}>
-                {LINEAS_SHINKANSEN.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.nombre} · {l.tramo}
-                  </option>
-                ))}
+              <select className={campo} value={lineaId} onChange={(e) => elegirLinea(e.target.value)}>
+                <optgroup label="Shinkansen">
+                  {LINEAS_JR.filter((l) => l.grupo === 'shinkansen').map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.nombre} · {l.tramo}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Trenes de aeropuerto">
+                  {LINEAS_JR.filter((l) => l.grupo === 'aeropuerto').map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.nombre} · {l.tramo}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Otra">
+                  {LINEAS_JR.filter((l) => l.grupo === 'otra').map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.nombre}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
+              {LINEAS_JR.find((l) => l.id === lineaId)?.costoSugeridoYen && (
+                <span className="text-xs text-tinta2">
+                  Costo de referencia: {yenes(LINEAS_JR.find((l) => l.id === lineaId)?.costoSugeridoYen ?? 0)} (aproximado). Puedes
+                  cambiarlo.
+                </span>
+              )}
             </label>
 
             <div className="grid grid-cols-2 gap-3">

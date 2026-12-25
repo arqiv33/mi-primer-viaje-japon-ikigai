@@ -2,153 +2,199 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { PageHeader, Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import { Button } from '../../components/ui/Button';
-import type { Gasto, Viaje } from '../../types/trip';
-import { yenes } from '../../lib/format';
-import iki from '../../assets/iki.webp';
+import { campo } from '../ficha/controles';
+import { CATEGORIAS_GASTO, nombreCiudad, nombreCategoria } from '../../data/catalogos';
+import { fechaCorta, yenes } from '../../lib/format';
+import type { CategoriaGasto, DiaViaje, Gasto } from '../../types/trip';
 
 interface Props {
-  viaje: Viaje;
-  /** Día seleccionado en el plan (índice). */
-  diaIndex: number;
-  /** Texto del día activo, por ejemplo "Día 3 · 10 may". */
-  etiquetaDia: string;
-  hayDias: boolean;
+  /** Días del plan, tomados de la pestaña Plan. */
+  dias: DiaViaje[];
+  /** Índice del día que estaba seleccionado en el plan. */
+  diaInicial: number;
   gastos: Gasto[];
-  onAnadir: (g: Omit<Gasto, 'id' | 'dia'>) => void;
+  onAnadir: (g: Omit<Gasto, 'id'>) => void;
   onBorrar: (id: string) => void;
 }
 
 const soloNumeros = (v: string) => v.replace(/[^\d]/g, '');
 
-const campo =
-  'w-full min-w-0 rounded-xl border border-borde bg-superficie px-3 py-2.5 text-sm text-tinta placeholder:text-tinta2 focus:outline-none focus:ring-2 focus:ring-indigo';
-
-/** Gastos del día y presupuesto total del viaje. Todo en yenes. */
-export function ExpensesScreen({ viaje, diaIndex, etiquetaDia, hayDias, gastos, onAnadir, onBorrar }: Props) {
-  const diarioYen = viaje.presupuesto.diarioYen;
-  const totalPresupuestoYen = viaje.presupuesto.totalYen;
-
+/** Gastos por día y por categoría. Lo pueden llenar el editor y el cliente. Todo en yenes. */
+export function ExpensesScreen({ dias, diaInicial, gastos, onAnadir, onBorrar }: Props) {
+  const hayDias = dias.length > 0;
+  const [fechaElegida, setFechaElegida] = useState(dias[diaInicial]?.fecha ?? dias[0]?.fecha ?? '');
+  const [categoria, setCategoria] = useState<CategoriaGasto>('transporte');
   const [concepto, setConcepto] = useState('');
   const [importe, setImporte] = useState('');
+  const [error, setError] = useState('');
 
-  const gastosDia = gastos.filter((g) => g.dia === diaIndex);
+  // Si el plan cambia y el día elegido ya no existe, se usa el primero.
+  const fecha = dias.some((d) => d.fecha === fechaElegida) ? fechaElegida : (dias[0]?.fecha ?? '');
+  const indiceDia = dias.findIndex((d) => d.fecha === fecha);
+  const diaActual = dias[indiceDia];
+
+  const gastosDia = gastos.filter((g) => g.fecha === fecha);
   const totalDia = gastosDia.reduce((s, g) => s + g.yen, 0);
-  const totalViajeYen = gastos.reduce((s, g) => s + g.yen, 0);
-  const pctDia = Math.min(100, Math.round((totalDia / diarioYen) * 100));
-  const pctViaje = Math.min(100, Math.round((totalViajeYen / totalPresupuestoYen) * 100));
-  const restanteDia = diarioYen - totalDia;
+  const porCategoria = CATEGORIAS_GASTO.map((c) => ({
+    ...c,
+    total: gastos.filter((g) => g.categoria === c.id).reduce((s, g) => s + g.yen, 0),
+  }));
+  const totalViaje = porCategoria.reduce((s, c) => s + c.total, 0);
 
   function registrar() {
     const n = Number(importe);
-    if (!n || !hayDias) return;
-    onAnadir({ concepto: concepto.trim() || 'Gasto', yen: n });
+    if (!hayDias) return;
+    if (!fecha) {
+      setError('Elige el día del gasto.');
+      return;
+    }
+    if (!n) {
+      setError('Escribe el importe en yenes.');
+      return;
+    }
+    onAnadir({ fecha, categoria, concepto: concepto.trim() || nombreCategoria(categoria), yen: n });
     setConcepto('');
     setImporte('');
+    setError('');
   }
 
   return (
-    <div>
-      <PageHeader titulo="Gastos" subtitulo="Gastos del día y presupuesto del viaje, en yenes" />
+    <div data-permite-edicion>
+      <PageHeader titulo="Gastos" subtitulo="Registra los gastos de cada día. Todo en yenes." />
 
       <div className="space-y-4 px-5 pb-8">
-        {/* Gastos del día */}
-        <Tarjeta>
-          <div className="flex items-center justify-between gap-3">
-            <Etiqueta>{etiquetaDia}</Etiqueta>
-            <span className="text-xs text-tinta2">Total del viaje {yenes(totalViajeYen)}</span>
-          </div>
+        {/* Registrar gasto */}
+        <Tarjeta className="space-y-4">
+          <Etiqueta>Registrar gasto</Etiqueta>
 
-          <p className="mt-3 text-3xl font-bold text-indigo [font-variant-numeric:tabular-nums]">{yenes(totalDia)}</p>
+          {!hayDias && (
+            <p className="rounded-xl border border-dashed border-borde p-4 text-sm text-tinta2">
+              Define la llegada y la salida en la Ficha para ver los días del viaje.
+            </p>
+          )}
 
-          <div
-            className="mt-4 h-2 overflow-hidden rounded-full bg-superficie"
-            role="progressbar"
-            aria-valuenow={pctDia}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${pctDia}%`, background: totalDia > diarioYen ? 'var(--acento)' : 'var(--ok)' }}
-            />
-          </div>
-          <p className="mt-2 text-sm text-tinta2">
-            {restanteDia >= 0
-              ? `Te quedan ${yenes(restanteDia)} de ${yenes(diarioYen)} para este día`
-              : `Te pasaste del presupuesto por ${yenes(-restanteDia)}`}
-          </p>
-
-          <ul className="mt-4 divide-y divide-borde">
-            {gastosDia.length === 0 && (
-              <li className="flex items-center gap-3 py-3 text-sm text-tinta2">
-                <img src={iki} alt="" className="h-10 w-10 rounded-full object-cover" aria-hidden="true" />
-                {hayDias ? 'Sin gastos registrados en este día.' : 'Define primero la llegada y la salida en la Ficha.'}
-              </li>
-            )}
-            {gastosDia.map((g) => (
-              <li key={g.id} className="flex items-center justify-between gap-3 py-3">
-                <span className="text-sm text-tinta">{g.concepto}</span>
-                <span className="flex items-center gap-3">
-                  <span className="text-sm font-semibold text-indigo [font-variant-numeric:tabular-nums]">{yenes(g.yen)}</span>
-                  <button
-                    type="button"
-                    onClick={() => onBorrar(g.id)}
-                    aria-label={`Eliminar ${g.concepto}`}
-                    className="solo-editor text-tinta2 hover:text-acento"
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="solo-editor mt-4 grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
-            <input
-              value={concepto}
-              onChange={(e) => setConcepto(e.target.value)}
-              placeholder="Concepto (ej. Ramen)"
-              aria-label="Concepto del gasto"
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold text-tinta">Día</span>
+            <select
               className={campo}
+              value={fecha}
               disabled={!hayDias}
+              onChange={(e) => setFechaElegida(e.target.value)}
+            >
+              {dias.map((d, i) => (
+                <option key={d.fecha} value={d.fecha}>
+                  Día {i + 1} · {fechaCorta(d.fecha)} · {nombreCiudad(d.ciudad)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold text-tinta">Categoría</span>
+            <select
+              className={campo}
+              value={categoria}
+              disabled={!hayDias}
+              onChange={(e) => setCategoria(e.target.value as CategoriaGasto)}
+            >
+              {CATEGORIAS_GASTO.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold text-tinta">Concepto</span>
+            <input
+              className={campo}
+              value={concepto}
+              disabled={!hayDias}
+              onChange={(e) => setConcepto(e.target.value)}
+              placeholder="Ej. Ramen en Shinjuku"
             />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold text-tinta">Importe (¥)</span>
             <input
               inputMode="numeric"
-              value={importe}
-              onChange={(e) => setImporte(soloNumeros(e.target.value))}
-              placeholder="¥"
-              aria-label="Importe en yenes"
               className={`${campo} [font-variant-numeric:tabular-nums]`}
+              value={importe}
               disabled={!hayDias}
+              onChange={(e) => setImporte(soloNumeros(e.target.value).slice(0, 9))}
+              placeholder="Ej. 1200"
             />
-          </div>
-          <Button bloque className="solo-editor mt-2" icono={<Plus size={18} />} onClick={registrar} disabled={!hayDias}>
-            Registrar gasto
+          </label>
+
+          {error && <p className="text-sm font-semibold text-acento">{error}</p>}
+
+          <Button bloque icono={<Plus size={18} />} onClick={registrar} disabled={!hayDias}>
+            REGISTRAR GASTO
           </Button>
         </Tarjeta>
 
-        {/* Presupuesto total */}
-        <Tarjeta>
-          <div className="flex items-center justify-between">
-            <Etiqueta>Presupuesto total del viaje</Etiqueta>
-            <span className="text-xs font-semibold text-ok">{pctViaje} % usado</span>
+        {/* Gastos del día */}
+        <Tarjeta className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <Etiqueta>{diaActual ? `Día ${indiceDia + 1} · ${fechaCorta(diaActual.fecha)}` : 'Sin día'}</Etiqueta>
+            <span className="text-sm font-semibold text-indigo [font-variant-numeric:tabular-nums]">{yenes(totalDia)}</span>
           </div>
-          <p className="mt-3 text-3xl font-bold text-indigo [font-variant-numeric:tabular-nums]">{yenes(totalViajeYen)}</p>
-          <p className="text-sm text-tinta2">de {yenes(totalPresupuestoYen)}</p>
 
-          <div
-            className="mt-4 h-2 overflow-hidden rounded-full bg-superficie"
-            role="progressbar"
-            aria-valuenow={pctViaje}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${pctViaje}%`, background: totalViajeYen > totalPresupuestoYen ? 'var(--acento)' : 'var(--ok)' }}
-            />
-          </div>
-          <p className="mt-2 text-xs text-tinta2">No incluye vuelos ni hospedaje.</p>
+          {gastosDia.length === 0 ? (
+            <p className="text-sm text-tinta2">Sin gastos registrados en este día.</p>
+          ) : (
+            <ul className="divide-y divide-borde">
+              {gastosDia.map((g) => (
+                <li key={g.id} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-tinta">{g.concepto}</p>
+                    <p className="text-xs text-tinta2">{nombreCategoria(g.categoria)}</p>
+                  </div>
+                  <span className="flex items-center gap-3">
+                    <span className="text-sm font-semibold text-indigo [font-variant-numeric:tabular-nums]">{yenes(g.yen)}</span>
+                    <button
+                      type="button"
+                      onClick={() => onBorrar(g.id)}
+                      aria-label={`Eliminar ${g.concepto}`}
+                      className="text-tinta2 hover:text-acento"
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tarjeta>
+
+        {/* Sumatoria por categoría */}
+        <Tarjeta className="space-y-4">
+          <Etiqueta>Gastos por categoría</Etiqueta>
+          <ul className="space-y-3">
+            {porCategoria.map((c) => {
+              const pct = totalViaje > 0 ? Math.round((c.total / totalViaje) * 100) : 0;
+              return (
+                <li key={c.id} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-tinta">{c.nombre}</span>
+                    <span className="font-semibold text-indigo [font-variant-numeric:tabular-nums]">{yenes(c.total)}</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-superficie" aria-hidden="true">
+                    <div className="h-full rounded-full bg-indigo transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Tarjeta>
+
+        {/* Presupuesto estimado total */}
+        <Tarjeta className="space-y-2">
+          <Etiqueta>PRESUPUESTO ESTIMADO TOTAL DEL VIAJE</Etiqueta>
+          <p className="text-3xl font-bold text-indigo [font-variant-numeric:tabular-nums]">{yenes(totalViaje)}</p>
+          <p className="text-xs text-tinta2">Suma de todas las categorías. No incluye vuelos ni hospedaje.</p>
         </Tarjeta>
       </div>
     </div>

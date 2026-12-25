@@ -1,6 +1,6 @@
-import { CIUDADES_PRINCIPALES } from '../data/catalogos';
 import { diasEjemplo, fichaEjemplo } from '../data/trip.example';
-import type { DiaViaje, Ficha, Gasto, Plan, RutaShinkansen } from '../types/trip';
+import { CIUDADES_PRINCIPALES } from '../data/catalogos';
+import type { CategoriaGasto, DiaViaje, Ficha, Gasto, Hospedaje, Plan, RutaShinkansen } from '../types/trip';
 import { esActividad } from './actividades';
 import { fichaVacia } from './ficha';
 import { sincronizarPlan } from './plan';
@@ -12,8 +12,10 @@ export interface DatosItinerario {
   /** Ids de las actividades marcadas como hechas. */
   hechas: string[];
   gastos: Gasto[];
-  /** Rutas de Shinkansen de la pestaña JR Pass y las recomendaciones para el cliente. */
+  /** Rutas de Shinkansen y trenes de aeropuerto de la pestaña JR Pass, y sus recomendaciones. */
   jrpass: { rutas: RutaShinkansen[]; recomendaciones: string };
+  /** Hospedajes capturados para el itinerario. */
+  hospedajes: Hospedaje[];
 }
 
 /** Itinerario de ejemplo para la vista previa sin código. */
@@ -23,15 +25,8 @@ export function itinerarioDemo(): DatosItinerario {
     plan: sincronizarPlan(fichaEjemplo, { inicio: '', fin: '', dias: diasEjemplo }),
     hechas: [],
     gastos: [],
-    jrpass: {
-      rutas: [
-        { id: 'j1', linea: 'JR Tokaido Shinkansen', desde: 'Tokio', hasta: 'Shin-Osaka', costoYen: 14170 },
-        { id: 'j2', linea: 'JR Tokaido Shinkansen', desde: 'Shin-Osaka', hasta: 'Tokio', costoYen: 14170 },
-        { id: 'j3', linea: 'JR Tohoku Shinkansen', desde: 'Tokio', hasta: 'Sendai', costoYen: 11000 },
-        { id: 'j4', linea: 'JR Hokuriku Shinkansen', desde: 'Tokio', hasta: 'Kanazawa', costoYen: 14000 },
-      ],
-      recomendaciones: 'Con este itinerario, el pase de 7 días cubre los trayectos principales. Compra el voucher antes de viajar.',
-    },
+    jrpass: { rutas: [], recomendaciones: '' },
+    hospedajes: [],
   };
 }
 
@@ -43,7 +38,31 @@ export function itinerarioVacio(): DatosItinerario {
     hechas: [],
     gastos: [],
     jrpass: { rutas: [], recomendaciones: '' },
+    hospedajes: [],
   };
+}
+
+/** Copia del itinerario sin los gastos. Así el editor no sobrescribe los gastos del cliente. */
+export function sinGastos(d: DatosItinerario): Partial<DatosItinerario> {
+  const copia: Partial<DatosItinerario> = { ...d };
+  delete copia.gastos;
+  return copia;
+}
+
+const CATEGORIAS: CategoriaGasto[] = ['transporte', 'tours', 'museos', 'alimentacion', 'souvenirs', 'servicios'];
+
+/** Gasto válido con el formato actual. Los registros antiguos se descartan. */
+function esGasto(valor: unknown): valor is Gasto {
+  const g = valor as Partial<Gasto>;
+  return (
+    typeof g === 'object' &&
+    g !== null &&
+    typeof g.id === 'string' &&
+    typeof g.fecha === 'string' &&
+    typeof g.yen === 'number' &&
+    typeof g.concepto === 'string' &&
+    CATEGORIAS.includes(g.categoria as CategoriaGasto)
+  );
 }
 
 /**
@@ -89,17 +108,16 @@ export function normalizarDatos(raw: unknown): DatosItinerario {
   });
 
   const plan = sincronizarPlan(ficha, { inicio: '', fin: '', dias });
+  const jr = (r.jrpass ?? {}) as { rutas?: unknown; recomendaciones?: unknown };
   return {
     ficha,
     plan,
     hechas: Array.isArray(r.hechas) ? r.hechas.map(String) : [],
-    gastos: Array.isArray(r.gastos) ? (r.gastos as Gasto[]) : [],
+    gastos: Array.isArray(r.gastos) ? (r.gastos as unknown[]).filter(esGasto) : [],
     jrpass: {
-      rutas: Array.isArray((r.jrpass as { rutas?: unknown } | undefined)?.rutas)
-        ? ((r.jrpass as { rutas: RutaShinkansen[] }).rutas)
-        : [],
-      recomendaciones: String((r.jrpass as { recomendaciones?: unknown } | undefined)?.recomendaciones ?? ''),
+      rutas: Array.isArray(jr.rutas) ? (jr.rutas as RutaShinkansen[]) : [],
+      recomendaciones: String(jr.recomendaciones ?? ''),
     },
+    hospedajes: Array.isArray(r.hospedajes) ? (r.hospedajes as Hospedaje[]) : [],
   };
 }
-

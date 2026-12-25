@@ -2,8 +2,11 @@
  * BeJapón · Ikigai: base de datos de itinerarios.
  * Guarda cada itinerario en una hoja de Google Sheets, identificado por su código.
  *
+ * - "guardar": solo el editor, con la clave. No cambia los gastos.
+ * - "guardar_gastos": el editor o el cliente, sin clave. Solo cambia los gastos.
+ *
  * La clave de edición NO está en este archivo: se guarda en las propiedades del
- * script (ver backend/README.md). Solo quien conozca esa clave puede guardar cambios.
+ * script (ver backend/README.md).
  */
 
 const NOMBRE_HOJA = 'Itinerarios';
@@ -18,7 +21,7 @@ function doGet(e) {
   return respuesta({ ok: false, motivo: 'accion-no-valida' });
 }
 
-/** Escritura protegida: solo guarda si la clave es correcta. */
+/** Escritura: guardar datos (con clave) o solo gastos (sin clave). */
 function doPost(e) {
   let peticion;
   try {
@@ -26,15 +29,40 @@ function doPost(e) {
   } catch (error) {
     return respuesta({ ok: false, motivo: 'peticion-no-valida' });
   }
+
+  if (peticion.accion === 'guardar_gastos') {
+    return respuesta(guardarGastos(peticion.codigo, peticion.gastos));
+  }
+
   if (peticion.accion !== 'guardar') {
     return respuesta({ ok: false, motivo: 'accion-no-valida' });
   }
+
   const claveCorrecta = PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN');
   if (!claveCorrecta || peticion.clave !== claveCorrecta) {
     return respuesta({ ok: false, motivo: 'clave-incorrecta' });
   }
-  guardarItinerario(peticion.codigo, peticion.datos);
+
+  guardarDatos(peticion.codigo, peticion.datos);
   return respuesta({ ok: true });
+}
+
+/** Guarda los datos del itinerario conservando los gastos que ya estaban guardados. */
+function guardarDatos(codigo, datos) {
+  const existente = leerItinerario(codigo);
+  datos.gastos = existente && Array.isArray(existente.gastos) ? existente.gastos : [];
+  escribirItinerario(codigo, datos);
+}
+
+/** Guarda solo los gastos del itinerario. */
+function guardarGastos(codigo, gastos) {
+  const existente = leerItinerario(codigo);
+  if (!existente) {
+    return { ok: false, motivo: 'no-encontrado' };
+  }
+  existente.gastos = Array.isArray(gastos) ? gastos : [];
+  escribirItinerario(codigo, existente);
+  return { ok: true };
 }
 
 function hoja() {
@@ -57,7 +85,7 @@ function leerItinerario(codigo) {
   return null;
 }
 
-function guardarItinerario(codigo, datos) {
+function escribirItinerario(codigo, datos) {
   const h = hoja();
   const filas = h.getDataRange().getValues();
   const texto = JSON.stringify(datos);

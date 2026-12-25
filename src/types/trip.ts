@@ -96,16 +96,18 @@ export interface Ficha {
   notas: string;
 }
 
-export interface Alojamiento {
+/** Hospedaje del itinerario. Se captura a mano, con ayuda de Google Maps. */
+export interface Hospedaje {
   id: string;
   ciudad: CiudadPrincipalId;
   nombre: string;
+  /** Fecha ISO AAAA-MM-DD de entrada (check-in). */
   entrada: string;
+  /** Fecha ISO AAAA-MM-DD de salida (check-out). */
   salida: string;
-  direccion: string;
-  direccionJp?: string;
-  detalle: string;
-  reservado: boolean;
+  /** Dirección o enlace de Google Maps, pegado a mano. */
+  ubicacion: string;
+  notas: string;
 }
 
 export interface Frase {
@@ -125,23 +127,27 @@ export interface RutaShinkansen {
   costoYen: number;
 }
 
+/** Categorías de gasto que se registran en la pestaña Gastos. */
+export type CategoriaGasto = 'transporte' | 'tours' | 'museos' | 'alimentacion' | 'souvenirs' | 'servicios';
+
+/** Un gasto registrado en un día del viaje. Todo en yenes. */
 export interface Gasto {
   id: string;
-  dia: number;
+  /** Fecha ISO AAAA-MM-DD del día del plan en el que se hizo el gasto. */
+  fecha: string;
+  categoria: CategoriaGasto;
   concepto: string;
   yen: number;
 }
 
-/** Datos fijos del viaje: hospedaje, frases y presupuesto. Todo en yenes. */
+/** Grupo de frases de ことば por tipo de situación. */
+export interface FraseCategoria {
+  titulo: string;
+  frases: Frase[];
+}
+
+/** Datos fijos del viaje: ciudades, hospedaje, frases y presupuesto. Todo en yenes. */
 export interface Viaje {
   titulo: string;
   subtitulo: string;
-  alojamientos: Alojamiento[];
-  frases: Frase[];
-  presupuesto: {
-    /** Presupuesto diario en yenes. */
-    diarioYen: number;
-    /** Presupuesto total del viaje en yenes, sin vuelos ni alojamiento. */
-    totalYen: number;
-  };
 }

@@ -33,10 +33,10 @@ npm run preview
 |---|---|
 | **Ficha** | Datos de la persona viajera: nombre, nacionalidad, tipo de servicio y Concierge, pax, menores, itinerario de vuelo, intereses, ciudades, mapa de Japón, recomendaciones y notas. |
 | **Plan** | La estadía sale de la llegada y la salida de la Ficha. Cada día tiene ciudad, título y actividades (puntos de interés, transporte, hospedaje, camino a y notas libres). |
-| **ことば** | Frases clave en japonés con romaji y botón ESCUCHAR. |
-| **JR Pass** | Viabilidad del JR Pass según las rutas de Shinkansen agregadas, con recomendaciones de Ikigai. |
-| **Hospedaje** | Alojamientos con fechas, dirección en japonés y enlace a Maps. |
-| **Gastos** | Gastos del día y presupuesto del viaje, en yenes. |
+| **ことば** | Frases de una sola vía, agrupadas por situación, con japonés en hiragana o katakana, romaji y botón ESCUCHAR. |
+| **JR Pass** | Viabilidad del JR Pass según las rutas de Shinkansen y trenes de aeropuerto agregados, con recomendaciones de Ikigai. |
+| **Hospedaje** | Hospedajes con fechas de entrada y salida, noches automáticas, ubicación de Google Maps y notas de check-in. |
+| **Gastos** | Gastos por día y por categoría. Sumatoria por categoría y presupuesto estimado total del viaje, en yenes. El cliente también puede registrar gastos. |
 
 El orden de uso es: **Ficha → Plan → resto de pantallas**. Todos los precios se manejan en yenes.
 

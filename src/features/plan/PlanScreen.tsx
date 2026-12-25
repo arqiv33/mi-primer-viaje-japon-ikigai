@@ -3,13 +3,13 @@ import { PageHeader, Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import { colorCiudad, etiquetaAeropuerto, nombreCiudad } from '../../data/catalogos';
 import { diaNumero, diaSemana, fechaCorta, fechaLarga } from '../../lib/format';
 import { contarDias } from '../../lib/plan';
-import type { Actividad, Alojamiento, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
+import type { Actividad, Hospedaje, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
 import { DetalleDia } from './DetalleDia';
 
 interface Props {
   plan: Plan;
   ficha: Ficha;
-  alojamientos: Alojamiento[];
+  hospedajes: Hospedaje[];
   hechas: Set<string>;
   diaSeleccionado: number | null;
   onSeleccionarDia: (indice: number | null) => void;
@@ -31,7 +31,7 @@ function datosFaltantes(f: Ficha): string[] {
 
 /** Pestaña Plan: la estadía sale de la Ficha y cada día se edita por separado. */
 export function PlanScreen(props: Props) {
-  const { plan, ficha, alojamientos, hechas, diaSeleccionado, onSeleccionarDia } = props;
+  const { plan, ficha, hospedajes, hechas, diaSeleccionado, onSeleccionarDia } = props;
 
   // Vista de un día concreto
   if (diaSeleccionado !== null && plan.dias[diaSeleccionado]) {
@@ -39,7 +39,7 @@ export function PlanScreen(props: Props) {
       <DetalleDia
         plan={plan}
         ficha={ficha}
-        alojamientos={alojamientos}
+        hospedajes={hospedajes}
         indice={diaSeleccionado}
         hechas={hechas}
         onVolver={() => onSeleccionarDia(null)}

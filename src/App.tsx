@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from './components/layout/AppHeader';
 import { BottomNav, type Pantalla } from './components/layout/BottomNav';
 import { BarraItinerario, type EstadoGuardado } from './components/layout/BarraItinerario';
-import { viaje } from './data/trip.example';
+import { FRASES_POR_SITUACION } from './data/frases';
 import { FichaScreen } from './features/ficha/FichaScreen';
 import { PlanScreen } from './features/plan/PlanScreen';
 import { TranslateScreen } from './features/translate/TranslateScreen';
@@ -10,16 +10,15 @@ import { JrPassScreen } from './features/jrpass/JrPassScreen';
 import { HospedajeScreen } from './features/hospedaje/HospedajeScreen';
 import { ExpensesScreen } from './features/expenses/ExpensesScreen';
 import { generarCodigo, esCodigoValido } from './lib/codigo';
-import { itinerarioDemo, itinerarioVacio, type DatosItinerario } from './lib/itinerario';
+import { itinerarioDemo, itinerarioVacio, sinGastos, type DatosItinerario } from './lib/itinerario';
 import { sincronizarPlan } from './lib/plan';
-import { fechaCorta } from './lib/format';
-import { backendConfigurado, guardarItinerario, leerItinerario } from './services/itinerarios';
-import type { Actividad, CiudadPrincipalId, Ficha, Gasto, RutaShinkansen } from './types/trip';
 import { nuevoId } from './lib/actividades';
+import { backendConfigurado, guardarGastos, guardarItinerario, leerItinerario } from './services/itinerarios';
+import type { Actividad, CiudadPrincipalId, Ficha, Gasto, Hospedaje, RutaShinkansen } from './types/trip';
 
 type EstadoCarga = 'cargando' | 'listo' | 'no-encontrado' | 'sin-conexion';
 
-/** Lectura de la dirección: ?itinerario=CODIGO y, para el cliente, &espejo=1 (solo lectura). */
+/** Lectura de la dirección: ?itinerario=CODIGO y, para el cliente, &espejo=1 (vista de cliente). */
 const params = new URLSearchParams(window.location.search);
 const codigoUrl = (params.get('itinerario') ?? '').trim().toUpperCase();
 const codigoValido = codigoUrl !== '' && esCodigoValido(codigoUrl);
@@ -28,7 +27,7 @@ const CLAVE_LOCAL = 'ikigai.clave';
 
 /**
  * Aplicación principal. Con código, carga el itinerario y lo guarda al cambiarlo.
- * Con el enlace de cliente (espejo), muestra la misma información sin permitir cambios.
+ * El cliente (espejo) ve todo en solo lectura, salvo la pestaña Gastos, donde puede registrar.
  */
 export default function App() {
   const [codigo, setCodigo] = useState(codigoValido ? codigoUrl : '');
@@ -39,8 +38,10 @@ export default function App() {
   const [pantalla, setPantalla] = useState<Pantalla>('ficha');
   const [diaSeleccionado, setDiaSeleccionado] = useState<number | null>(null);
   const [copiado, setCopiado] = useState('');
-  /** Último contenido sabido en el servidor. Sirve para no guardar datos que no cambiaron. */
+  /** Último contenido sabido en el servidor, sin gastos. Evita guardar lo que no cambió. */
   const ultimoTexto = useRef('');
+  /** Últimos gastos sabidos en el servidor. */
+  const ultimoGastos = useRef('');
 
   // Carga inicial del itinerario por su código.
   useEffect(() => {
@@ -49,7 +50,8 @@ export default function App() {
     leerItinerario(codigoUrl).then((r) => {
       if (!vivo) return;
       if (r.ok) {
-        ultimoTexto.current = JSON.stringify(r.datos);
+        ultimoTexto.current = JSON.stringify(sinGastos(r.datos));
+        ultimoGastos.current = JSON.stringify(r.datos.gastos);
         setDatos(r.datos);
         setEstado('listo');
       } else {
@@ -61,10 +63,10 @@ export default function App() {
     };
   }, []);
 
-  // Guardado automático, con una pausa para agrupar cambios seguidos.
+  // Guardado del itinerario (solo el editor, con clave). Los gastos tienen su propio guardado.
   useEffect(() => {
     if (esEspejo || !codigo || estado !== 'listo') return;
-    const texto = JSON.stringify(datos);
+    const texto = JSON.stringify(sinGastos(datos));
     if (texto === ultimoTexto.current) return;
     setGuardado('guardando');
     const t = window.setTimeout(async () => {
@@ -94,10 +96,23 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [datos, codigo, estado]);
 
+  // Guardado de gastos: lo pueden hacer el editor y el cliente, sin clave.
+  useEffect(() => {
+    if (!codigo || estado !== 'listo') return;
+    const texto = JSON.stringify(datos.gastos);
+    if (texto === ultimoGastos.current) return;
+    const t = window.setTimeout(async () => {
+      const resultado = await guardarGastos(codigo, datos.gastos);
+      if (resultado === 'ok') ultimoGastos.current = texto;
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [datos.gastos, codigo, estado]);
+
   /** Crea un itinerario nuevo con su propio código. El anterior se conserva. */
   function crearItinerario() {
     const nuevo = generarCodigo();
     ultimoTexto.current = '';
+    ultimoGastos.current = '';
     setDatos(itinerarioVacio());
     setCodigo(nuevo);
     setEstado('listo');
@@ -119,12 +134,11 @@ export default function App() {
     }
   }
 
-  // Cambios del itinerario.
+  // Estado derivado del plan.
   const plan = datos.plan;
   const hechas = new Set(datos.hechas);
   const diaActivo = diaSeleccionado ?? 0;
-  const diaGastos = plan.dias[diaActivo];
-  const etiquetaDia = diaGastos ? `Día ${diaActivo + 1} · ${fechaCorta(diaGastos.fecha)}` : 'Sin días definidos';
+  const enlaceCliente = codigo ? `${window.location.origin}${window.location.pathname}?itinerario=${codigo}&espejo=1` : '';
 
   /** Cambia la Ficha y ajusta el plan a sus fechas y aeropuertos. */
   function cambiarFicha(f: Ficha) {
@@ -186,18 +200,23 @@ export default function App() {
     setDatos((d) => ({ ...d, jrpass: { ...d.jrpass, recomendaciones: texto } }));
   }
 
-  function anadirGasto(g: Omit<Gasto, 'id' | 'dia'>) {
-    setDatos((d) => ({ ...d, gastos: [{ ...g, id: `g${Date.now()}`, dia: diaActivo }, ...d.gastos] }));
+  function agregarHospedaje(h: Omit<Hospedaje, 'id'>) {
+    setDatos((d) => ({ ...d, hospedajes: [...d.hospedajes, { ...h, id: nuevoId() }] }));
+  }
+
+  function eliminarHospedaje(id: string) {
+    setDatos((d) => ({ ...d, hospedajes: d.hospedajes.filter((h) => h.id !== id) }));
+  }
+
+  function anadirGasto(g: Omit<Gasto, 'id'>) {
+    setDatos((d) => ({ ...d, gastos: [{ ...g, id: nuevoId() }, ...d.gastos] }));
   }
 
   function borrarGasto(id: string) {
     setDatos((d) => ({ ...d, gastos: d.gastos.filter((g) => g.id !== id) }));
   }
 
-  const base = `${window.location.origin}${window.location.pathname}`;
-  const enlaceCliente = codigo ? `${base}?itinerario=${codigo}&espejo=1` : '';
-
-  // Estados de carga y de error.
+  // Pantallas de carga y de error.
   if (estado !== 'listo') {
     return (
       <div className="mx-auto min-h-dvh max-w-[480px]">
@@ -218,7 +237,10 @@ export default function App() {
                 : 'Revisa que el enlace esté completo o pide uno nuevo.'}
           </p>
           {estado !== 'cargando' && (
-            <a href={base} className="inline-block rounded-xl bg-indigo px-4 py-3 font-semibold text-indigo-texto">
+            <a
+              href={`${window.location.origin}${window.location.pathname}`}
+              className="inline-block rounded-xl bg-indigo px-4 py-3 font-semibold text-indigo-texto"
+            >
               Ir a la app
             </a>
           )}
@@ -242,15 +264,13 @@ export default function App() {
         onCopiar={copiar}
       />
 
-      {pantalla === 'ficha' && (
-        <FichaScreen ficha={datos.ficha} onCambiar={cambiarFicha} />
-      )}
+      {pantalla === 'ficha' && <FichaScreen ficha={datos.ficha} onCambiar={cambiarFicha} />}
 
       {pantalla === 'plan' && (
         <PlanScreen
           plan={plan}
           ficha={datos.ficha}
-          alojamientos={viaje.alojamientos}
+          hospedajes={datos.hospedajes}
           hechas={hechas}
           diaSeleccionado={diaSeleccionado}
           onSeleccionarDia={elegirDia}
@@ -261,7 +281,7 @@ export default function App() {
         />
       )}
 
-      {pantalla === 'traductor' && <TranslateScreen frases={viaje.frases} />}
+      {pantalla === 'traductor' && <TranslateScreen categorias={FRASES_POR_SITUACION} />}
 
       {pantalla === 'transporte' && (
         <JrPassScreen
@@ -274,14 +294,14 @@ export default function App() {
         />
       )}
 
-      {pantalla === 'hospedaje' && <HospedajeScreen viaje={viaje} />}
+      {pantalla === 'hospedaje' && (
+        <HospedajeScreen hospedajes={datos.hospedajes} onAgregar={agregarHospedaje} onEliminar={eliminarHospedaje} />
+      )}
 
       {pantalla === 'gastos' && (
         <ExpensesScreen
-          viaje={viaje}
-          diaIndex={diaActivo}
-          etiquetaDia={etiquetaDia}
-          hayDias={plan.dias.length > 0}
+          dias={plan.dias}
+          diaInicial={diaActivo}
           gastos={datos.gastos}
           onAnadir={anadirGasto}
           onBorrar={borrarGasto}

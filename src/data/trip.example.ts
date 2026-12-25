@@ -11,66 +11,7 @@ export const viaje: Viaje = {
   titulo: 'Mi primer viaje a Japón',
   subtitulo: 'Por Ikigai',
 
-  alojamientos: [
-    {
-      id: 'a1',
-      ciudad: 'tokio',
-      nombre: 'Hotel de ejemplo · Shinjuku',
-      entrada: '2027-05-08',
-      salida: '2027-05-12',
-      direccion: '2-2-1 Nishi-Shinjuku, Shinjuku-ku',
-      direccionJp: '東京都新宿区西新宿2-2-1',
-      detalle: 'Habitación doble con desayuno incluido',
-      reservado: true,
-    },
-    {
-      id: 'a2',
-      ciudad: 'hakone',
-      nombre: 'Ryokan de ejemplo · Sengokuhara',
-      entrada: '2027-05-12',
-      salida: '2027-05-13',
-      direccion: 'Sengokuhara, Hakone, Kanagawa',
-      direccionJp: '神奈川県足柄下郡箱根町仙石原',
-      detalle: 'Media pensión con baño termal privado',
-      reservado: true,
-    },
-    {
-      id: 'a3',
-      ciudad: 'kioto',
-      nombre: 'Hotel de ejemplo · Estación de Kioto',
-      entrada: '2027-05-13',
-      salida: '2027-05-18',
-      direccion: 'Estación de Kioto, salida Karasuma',
-      direccionJp: '京都駅',
-      detalle: 'Habitación doble superior',
-      reservado: true,
-    },
-    {
-      id: 'a4',
-      ciudad: 'osaka',
-      nombre: 'Hotel de ejemplo · Shinsaibashi',
-      entrada: '2027-05-18',
-      salida: '2027-05-21',
-      direccion: '1-3-3 Nishishinsaibashi, Chuo-ku',
-      direccionJp: '大阪府大阪市中央区西心斎橋1-3-3',
-      detalle: 'Habitación doble estándar',
-      reservado: false,
-    },
-  ],
 
-  frases: [
-    { es: 'La cuenta, por favor', jp: 'お会計お願いします', romaji: 'Okaikei onegaishimasu' },
-    { es: '¿Lleva carne?', jp: 'お肉は入っていますか？', romaji: 'Oniku wa haitte imasu ka?' },
-    { es: '¿Aceptan tarjeta?', jp: 'カードは使えますか？', romaji: 'Kaado wa tsukaemasu ka?' },
-    { es: '¿Dónde está el baño?', jp: 'トイレはどこですか？', romaji: 'Toire wa doko desu ka?' },
-    { es: 'Para dos personas, por favor', jp: '二人です', romaji: 'Futari desu' },
-    { es: '¿Cuánto cuesta?', jp: 'いくらですか？', romaji: 'Ikura desu ka?' },
-  ],
-
-  presupuesto: {
-    diarioYen: 35000,
-    totalYen: 415000,
-  },
 };
 
 /** Ficha de ejemplo de la persona viajera. Reemplazar con sus datos reales. */

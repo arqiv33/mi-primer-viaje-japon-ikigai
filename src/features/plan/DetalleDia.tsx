@@ -9,13 +9,13 @@ import { campo } from '../ficha/controles';
 import { colorCiudad, etiquetaAeropuerto, kanjiCiudad, nombreCiudad } from '../../data/catalogos';
 import { costoTransporteDelDia, opcionesCiudad } from '../../lib/actividades';
 import { yenes } from '../../lib/format';
-import type { Actividad, Alojamiento, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
+import type { Actividad, Hospedaje, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
 import { AgregarActividad } from './AgregarActividad';
 
 interface Props {
   plan: Plan;
   ficha: Ficha;
-  alojamientos: Alojamiento[];
+  hospedajes: Hospedaje[];
   indice: number;
   hechas: Set<string>;
   onVolver: () => void;
@@ -52,7 +52,7 @@ function ItemFijo({ etiqueta, aeropuerto, hora, color }: { etiqueta: string; aer
 export function DetalleDia({
   plan,
   ficha,
-  alojamientos,
+  hospedajes,
   indice,
   hechas,
   onVolver,
@@ -163,7 +163,7 @@ export function DetalleDia({
             <AgregarActividad
               dia={dia}
               ficha={ficha}
-              alojamientos={alojamientos}
+              hospedajes={hospedajes}
               onGuardar={(a) => {
                 onAgregar(a);
                 setAgregando(false);

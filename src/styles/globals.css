@@ -103,3 +103,11 @@
 [data-lectura='true'] .solo-editor {
   display: none !important;
 }
+
+/* Excepción: en la pestaña Gastos, el cliente sí puede registrar y borrar gastos. */
+[data-lectura='true'] [data-permite-edicion] input,
+[data-lectura='true'] [data-permite-edicion] select,
+[data-lectura='true'] [data-permite-edicion] textarea,
+[data-lectura='true'] [data-permite-edicion] button {
+  pointer-events: auto;
+}

@@ -1,5 +1,19 @@
 # Registro de cambios
 
+## 0.7.0 · Gastos por día y categoría, ことば por situación
+
+- Gastos: se registran por día (tomado del plan) y por categoría: Transporte, Tours, Museos y atracciones, Alimentación, Souvenirs y Servicios. Todo en yenes.
+- Gastos: sumatoria por categoría y PRESUPUESTO ESTIMADO TOTAL DEL VIAJE (suma de todas las categorías).
+- Gastos: el cliente también puede registrar gastos desde su enlace. Esto requiere actualizar el backend (ver backend/README.md).
+- ことば: frases agrupadas por situación, con hiragana o katakana, romaji, pronunciación y un tip de macrones.
+- JR Pass y Hospedaje: se retiraron los ejemplos; todo se captura a mano.
+
+## 0.6.0 · JR Pass con trenes de aeropuerto y Hospedaje editable
+
+- JR Pass: se agregan el JR Narita Express (aeropuerto de Narita), el JR Haruka (aeropuerto de Kansai) y el JR Rapid Airport (aeropuerto de Shin-Chitose, Sapporo). Al elegir uno, su costo de referencia aparece en el campo de costo, que sigue siendo editable. Todos se suman a la viabilidad del pase.
+- Hospedaje: se capturan nombre, ciudad, fecha de entrada y de salida, ubicación y notas. Las noches se calculan solas. Hay un botón para buscar en Google Maps y un campo para pegar el enlace.
+- Hospedaje: se agregan las notas de check-in y check-out, resguardo de maletas, coin lockers y takkyūbin.
+
 ## 0.5.0 · Plan ligado a la Ficha, ことば y JR Pass
 
 - Plan: la estadía se calcula sola desde la llegada y la salida de la Ficha. El primer día empieza en el aeropuerto de llegada y el último termina en el de salida.

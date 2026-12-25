@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Chip } from '../ficha/controles';
 import { campo } from '../ficha/controles';
 import { ATRACCIONES, MEDIOS_TRANSPORTE, TIPOS_ACTIVIDAD, etiquetaAtraccion } from '../../data/catalogos';
-import type { Actividad, Alojamiento, DiaViaje, Ficha, MedioTransporte, TipoActividad } from '../../types/trip';
+import type { Actividad, Hospedaje, DiaViaje, Ficha, MedioTransporte, TipoActividad } from '../../types/trip';
 import { Button } from '../../components/ui/Button';
 
 interface Props {
   dia: DiaViaje;
   ficha: Ficha;
-  alojamientos: Alojamiento[];
+  hospedajes: Hospedaje[];
   onGuardar: (a: Omit<Actividad, 'id'>) => void;
   onCancelar: () => void;
 }
@@ -22,7 +22,7 @@ const ETIQUETA_TITULO: Record<TipoActividad, string> = {
 };
 
 /** Formulario para agregar una actividad al día: primero se elige el tipo y luego se llenan sus datos. */
-export function AgregarActividad({ dia, ficha, alojamientos, onGuardar, onCancelar }: Props) {
+export function AgregarActividad({ dia, ficha, hospedajes, onGuardar, onCancelar }: Props) {
   const [tipo, setTipo] = useState<TipoActividad>('interes');
   const [titulo, setTitulo] = useState('');
   const [hora, setHora] = useState('');
@@ -35,7 +35,7 @@ export function AgregarActividad({ dia, ficha, alojamientos, onGuardar, onCancel
   const sugerenciasInteres = ATRACCIONES.filter((a) => a.ciudad === dia.ciudad && ficha.atracciones.includes(a.id)).map(
     etiquetaAtraccion,
   );
-  const sugerenciasHospedaje = alojamientos.filter((a) => a.ciudad === dia.ciudad).map((a) => a.nombre);
+  const sugerenciasHospedaje = hospedajes.filter((a) => a.ciudad === dia.ciudad).map((a) => a.nombre);
   const listaId = `sugerencias-${dia.fecha}-${tipo}`;
   const sugerencias = tipo === 'interes' ? sugerenciasInteres : tipo === 'hospedaje' ? sugerenciasHospedaje : [];
 

@@ -52,7 +52,7 @@ export function BarraItinerario({
   if (espejo) {
     return (
       <div className="border-b border-borde bg-superficie px-4 py-2 text-xs text-tinta2">
-        <span className="font-semibold text-indigo">Vista para el cliente</span> · solo lectura · código {codigo}
+        <span className="font-semibold text-indigo">Vista para el cliente</span> · puedes registrar tus gastos · código {codigo}
       </div>
     );
   }

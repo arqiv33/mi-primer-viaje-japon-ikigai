@@ -70,3 +70,18 @@ Para volver a abrir un itinerario, usa el enlace que tú guardaste (el que tiene
 - Quien tenga el **enlace para el cliente** puede ver el itinerario. Para no adivinar códigos, cada uno es aleatorio y largo, pero no es una contraseña. No pongas datos sensibles en la ficha (por ejemplo, números de tarjeta o pasaporte).
 - Un itinerario muy grande puede exceder el límite de una celda de Google Sheets (50,000 caracteres). Con un viaje normal no ocurre.
 - El backend no tiene copias de seguridad propias. Google Sheets guarda su historial de versiones en **Archivo → Historial de versiones**.
+
+
+## Actualización: gastos que puede registrar el cliente
+
+Si ya configuraste el backend, debes actualizar el código una vez para que el cliente pueda registrar gastos.
+
+1. Abre tu hoja **Base de datos Ikigai** y entra a **Extensiones → Apps Script**.
+2. Selecciona todo el código (**Ctrl + A** o **Cmd + A**), bórralo y pega el contenido nuevo de **backend/apps-script/Code.gs**.
+3. Haz clic en **Guardar proyecto** (ícono de disco).
+4. Haz clic en **Implementar → Administrar implementaciones**.
+5. Haz clic en el ícono de lápiz de la implementación activa.
+6. En **Versión**, elige **Nueva versión**.
+7. Haz clic en **Implementar**.
+
+La dirección `/exec` no cambia, así que no tienes que modificar la app.
