@@ -31,14 +31,14 @@ npm run preview
 
 | Pantalla | Qué hace |
 |---|---|
-| **Ficha** | Datos de la persona viajera: nombre, nacionalidad, tipo de servicio (Light o Full) y Concierge, número de pax, menores de 12 años y edades, itinerario de vuelo (llegada y salida), intereses principales, ciudades y un mapa de Japón con zoom. Incluye recomendaciones de Ikigai y notas generales del cliente. |
-| **Plan** | Primero se define la duración del viaje (salida y regreso). Con esas fechas se crea el plan general día a día. Al abrir un día se elige su ciudad, se le pone título y se agregan o quitan paradas. |
-| **Traductor** | Frases guardadas en japonés, con romaji y vista en grande. Funciona sin internet. |
-| **Transporte** | Horarios orientativos y trayectos guardados, con su precio en yenes y su equivalente en pesos. |
+| **Ficha** | Datos de la persona viajera: nombre, nacionalidad, tipo de servicio y Concierge, pax, menores, itinerario de vuelo, intereses, ciudades, mapa de Japón, recomendaciones y notas. |
+| **Plan** | La estadía sale de la llegada y la salida de la Ficha. Cada día tiene ciudad, título y actividades (puntos de interés, transporte, hospedaje, camino a y notas libres). |
+| **ことば** | Frases clave en japonés con romaji y botón ESCUCHAR. |
+| **JR Pass** | Viabilidad del JR Pass según las rutas de Shinkansen agregadas, con recomendaciones de Ikigai. |
 | **Hospedaje** | Alojamientos con fechas, dirección en japonés y enlace a Maps. |
-| **Gastos** | Conversor yenes ↔ pesos mexicanos, gastos del día y presupuesto total en MXN. |
+| **Gastos** | Gastos del día y presupuesto del viaje, en yenes. |
 
-El orden de uso es: **Ficha → Plan (duración, después plan general) → resto de pantallas**.
+El orden de uso es: **Ficha → Plan → resto de pantallas**. Todos los precios se manejan en yenes.
 
 ## Base de datos y enlace para el cliente
 

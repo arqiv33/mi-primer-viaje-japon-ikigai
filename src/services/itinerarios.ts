@@ -1,5 +1,5 @@
 import { BACKEND_URL } from '../config/backend';
-import type { DatosItinerario } from '../lib/itinerario';
+import { normalizarDatos, type DatosItinerario } from '../lib/itinerario';
 
 export type ResultadoLectura =
   | { ok: true; datos: DatosItinerario }
@@ -19,7 +19,7 @@ export async function leerItinerario(codigo: string): Promise<ResultadoLectura> 
   if (!backendConfigurado()) {
     try {
       const texto = localStorage.getItem(claveLocal(codigo));
-      return texto ? { ok: true, datos: JSON.parse(texto) as DatosItinerario } : { ok: false, motivo: 'no-encontrado' };
+      return texto ? { ok: true, datos: normalizarDatos(JSON.parse(texto)) } : { ok: false, motivo: 'no-encontrado' };
     } catch {
       return { ok: false, motivo: 'no-encontrado' };
     }
@@ -27,7 +27,7 @@ export async function leerItinerario(codigo: string): Promise<ResultadoLectura> 
   try {
     const respuesta = await fetch(`${BACKEND_URL}?accion=leer&codigo=${encodeURIComponent(codigo)}`);
     const json = await respuesta.json();
-    return json.ok ? { ok: true, datos: json.datos as DatosItinerario } : { ok: false, motivo: 'no-encontrado' };
+    return json.ok ? { ok: true, datos: normalizarDatos(json.datos) } : { ok: false, motivo: 'no-encontrado' };
   } catch {
     return { ok: false, motivo: 'sin-conexion' };
   }

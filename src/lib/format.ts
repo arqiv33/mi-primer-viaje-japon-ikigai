@@ -39,21 +39,3 @@ export function fechaEtiqueta(iso: string): string {
 export function yenes(n: number): string {
   return `¥${Math.round(n).toLocaleString('es-MX')}`;
 }
-
-/** Pesos mexicanos: $1,250 MXN (formato es-MX). */
-export function mxn(n: number, decimales = 0): string {
-  return `$${n.toLocaleString('es-MX', {
-    minimumFractionDigits: decimales,
-    maximumFractionDigits: decimales,
-  })} MXN`;
-}
-
-/** Convierte yenes a pesos con la tasa (yenes por peso). */
-export function yenAMxn(yen: number, tasaYenPorMxn: number): number {
-  return tasaYenPorMxn > 0 ? yen / tasaYenPorMxn : 0;
-}
-
-/** Convierte pesos a yenes con la tasa (yenes por peso). */
-export function mxnAYen(pesos: number, tasaYenPorMxn: number): number {
-  return pesos * tasaYenPorMxn;
-}

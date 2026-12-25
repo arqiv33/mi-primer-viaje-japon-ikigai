@@ -1,6 +1,7 @@
-import type { CiudadId, DiaViaje } from '../types/trip';
+import { ciudadDeAeropuerto } from '../data/catalogos';
+import type { CiudadPrincipalId, DiaViaje, Ficha, Plan } from '../types/trip';
 
-/** Duración máxima que admite la app. */
+/** Duración máxima que admite el plan. */
 export const MAX_DIAS = 60;
 
 const UN_DIA = 86_400_000;
@@ -8,7 +9,7 @@ const UN_DIA = 86_400_000;
 const aMs = (iso: string): number => Date.parse(`${iso}T00:00:00Z`);
 const aIso = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
-/** Cantidad de días del viaje, contando el de salida y el de regreso. 0 si el rango no es válido. */
+/** Días de estadía, contando el de llegada y el de salida. 0 si el rango no es válido. */
 export function contarDias(inicio: string, fin: string): number {
   if (!inicio || !fin) return 0;
   const n = Math.round((aMs(fin) - aMs(inicio)) / UN_DIA) + 1;
@@ -17,39 +18,57 @@ export function contarDias(inicio: string, fin: string): number {
 
 /** Mensaje de error para un rango de fechas, o null si el rango es válido. */
 export function validarDuracion(inicio: string, fin: string): string | null {
-  if (!inicio || !fin) return 'Elige la fecha de salida y la de regreso.';
+  if (!inicio || !fin) return 'Falta una fecha.';
   const n = contarDias(inicio, fin);
-  if (n === 0) return 'La fecha de regreso no puede ser anterior a la de salida.';
-  if (n > MAX_DIAS) return `El viaje no puede durar más de ${MAX_DIAS} días.`;
+  if (n === 0) return 'La fecha de salida es anterior a la de llegada.';
+  if (n > MAX_DIAS) return `La estadía no puede durar más de ${MAX_DIAS} días.`;
   return null;
 }
 
-/** Lista de fechas ISO del rango, de salida a regreso. */
+/** Lista de fechas ISO del rango, de llegada a salida. */
 export function fechasDelRango(inicio: string, fin: string): string[] {
   const n = contarDias(inicio, fin);
   return Array.from({ length: n }, (_, i) => aIso(aMs(inicio) + i * UN_DIA));
 }
 
 /**
- * Genera el plan día a día del rango. Conserva lo que ya existía en las fechas
- * que siguen dentro del rango; los días nuevos heredan la ciudad del día anterior.
+ * Genera los días del rango. Conserva lo que ya existía en las fechas que siguen
+ * dentro del rango; los días nuevos heredan la ciudad del día anterior.
  */
 export function generarDias(
   inicio: string,
   fin: string,
   previos: DiaViaje[],
-  ciudadInicial: CiudadId = 'vuelo',
+  ciudadInicial: CiudadPrincipalId,
 ): DiaViaje[] {
   let ciudadAnterior = ciudadInicial;
   return fechasDelRango(inicio, fin).map((fecha) => {
     const existente = previos.find((d) => d.fecha === fecha);
-    const dia: DiaViaje = existente ?? { fecha, ciudad: ciudadAnterior, titulo: '', paradas: [] };
+    const dia: DiaViaje = existente ?? { fecha, ciudad: ciudadAnterior, titulo: '', actividades: [] };
     ciudadAnterior = dia.ciudad;
     return dia;
   });
 }
 
-/** Cantidad de días con algún contenido (título o paradas). */
-export function diasConContenido(dias: DiaViaje[]): number {
-  return dias.filter((d) => d.titulo.trim() !== '' || d.paradas.length > 0).length;
+/**
+ * Ajusta el plan a los datos de la Ficha. La estadía va de la llegada a la salida.
+ * El primer día empieza en el aeropuerto de llegada y el último termina en el de salida.
+ */
+export function sincronizarPlan(ficha: Ficha, previo: Plan): Plan {
+  const { llegada, salida } = ficha.vuelo;
+  if (!llegada.fecha || !salida.fecha || validarDuracion(llegada.fecha, salida.fecha)) {
+    return { inicio: '', fin: '', dias: [] };
+  }
+
+  const ciudadLlegada = ciudadDeAeropuerto(llegada.aeropuerto);
+  const ciudadSalida = ciudadDeAeropuerto(salida.aeropuerto);
+  const porDefecto = ficha.ciudades[0] ?? ciudadLlegada ?? 'tokio';
+
+  const dias = generarDias(llegada.fecha, salida.fecha, previo.dias, porDefecto).map((d, i, lista) => {
+    if (i === 0 && ciudadLlegada) return { ...d, ciudad: ciudadLlegada };
+    if (i === lista.length - 1 && ciudadSalida) return { ...d, ciudad: ciudadSalida };
+    return d;
+  });
+
+  return { inicio: llegada.fecha, fin: salida.fecha, dias };
 }

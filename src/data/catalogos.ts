@@ -1,6 +1,6 @@
-import type { CiudadPrincipalId } from '../types/trip';
+import type { CiudadPrincipalId, MedioTransporte, TipoActividad } from '../types/trip';
 
-/** Catálogos de la Ficha. Se pueden ampliar sin tocar las pantallas. */
+/** Catálogos de la Ficha y del plan. Se pueden ampliar sin tocar las pantallas. */
 
 export interface Servicio {
   id: 'light' | 'full';
@@ -16,14 +16,21 @@ export const SERVICIOS: readonly Servicio[] = [
 
 export const CONCIERGE = { nombre: 'Concierge', japones: 'いちご', traduccion: 'Ichigo' } as const;
 
-export const AEROPUERTOS: readonly { codigo: string; nombre: string }[] = [
-  { codigo: 'NRT', nombre: 'Narita (Tokio)' },
-  { codigo: 'HND', nombre: 'Haneda (Tokio)' },
-  { codigo: 'KIX', nombre: 'Kansai (Osaka)' },
-  { codigo: 'ITM', nombre: 'Itami (Osaka)' },
-  { codigo: 'NGO', nombre: 'Chubu (Nagoya)' },
-  { codigo: 'FUK', nombre: 'Fukuoka' },
-  { codigo: 'CTS', nombre: 'Nueva Chitose (Sapporo)' },
+export interface Aeropuerto {
+  codigo: string;
+  nombre: string;
+  /** Ciudad a la que pertenece el aeropuerto dentro del plan. */
+  ciudad: CiudadPrincipalId;
+}
+
+export const AEROPUERTOS: readonly Aeropuerto[] = [
+  { codigo: 'NRT', nombre: 'Narita (Tokio)', ciudad: 'narita' },
+  { codigo: 'HND', nombre: 'Haneda (Tokio)', ciudad: 'tokio' },
+  { codigo: 'KIX', nombre: 'Kansai (Osaka)', ciudad: 'osaka' },
+  { codigo: 'ITM', nombre: 'Itami (Osaka)', ciudad: 'osaka' },
+  { codigo: 'NGO', nombre: 'Chubu (Nagoya)', ciudad: 'nagoya' },
+  { codigo: 'FUK', nombre: 'Fukuoka', ciudad: 'fukuoka' },
+  { codigo: 'CTS', nombre: 'Nueva Chitose (Sapporo)', ciudad: 'sapporo' },
 ];
 
 export const INTERESES_GENERALES: readonly string[] = [
@@ -41,35 +48,49 @@ export const INTERESES_GENERALES: readonly string[] = [
 export interface CiudadPrincipal {
   id: CiudadPrincipalId;
   nombre: string;
+  /** Nombre en japonés, para el cartel del día. */
+  jp: string;
   /** Coordenadas aproximadas, para ubicar la ciudad en el mapa. */
   lon: number;
   lat: number;
 }
 
 export const CIUDADES_PRINCIPALES: readonly CiudadPrincipal[] = [
-  { id: 'tokio', nombre: 'Tokio', lon: 139.69, lat: 35.68 },
-  { id: 'kioto', nombre: 'Kioto', lon: 135.77, lat: 35.01 },
-  { id: 'osaka', nombre: 'Osaka', lon: 135.5, lat: 34.69 },
-  { id: 'kobe', nombre: 'Kobe', lon: 135.19, lat: 34.69 },
-  { id: 'himeji', nombre: 'Himeji', lon: 134.69, lat: 34.83 },
-  { id: 'hiroshima', nombre: 'Hiroshima', lon: 132.46, lat: 34.39 },
-  { id: 'miyajima', nombre: 'Miyajima', lon: 132.3, lat: 34.3 },
-  { id: 'fukuoka', nombre: 'Fukuoka', lon: 130.4, lat: 33.59 },
-  { id: 'sapporo', nombre: 'Sapporo', lon: 141.35, lat: 43.06 },
-  { id: 'hakodate', nombre: 'Hakodate', lon: 140.73, lat: 41.77 },
-  { id: 'nara', nombre: 'Nara', lon: 135.83, lat: 34.68 },
-  { id: 'nikko', nombre: 'Nikko', lon: 139.6, lat: 36.75 },
-  { id: 'utsunomiya', nombre: 'Utsunomiya', lon: 139.88, lat: 36.56 },
-  { id: 'kamakura', nombre: 'Kamakura', lon: 139.55, lat: 35.32 },
-  { id: 'hakone', nombre: 'Hakone', lon: 139.02, lat: 35.23 },
-  { id: 'kawaguchiko', nombre: 'Kawaguchiko', lon: 138.76, lat: 35.5 },
-  { id: 'fujiyoshida', nombre: 'Fujiyoshida', lon: 138.79, lat: 35.44 },
-  { id: 'shirakawago', nombre: 'Shirakawago', lon: 136.9, lat: 36.26 },
-  { id: 'takayama', nombre: 'Takayama', lon: 137.25, lat: 36.14 },
-  { id: 'kanazawa', nombre: 'Kanazawa', lon: 136.63, lat: 36.56 },
-  { id: 'nagoya', nombre: 'Nagoya', lon: 136.91, lat: 35.18 },
-  { id: 'narita', nombre: 'Ciudad Narita', lon: 140.32, lat: 35.78 },
+  { id: 'tokio', nombre: 'Tokio', jp: '東京', lon: 139.69, lat: 35.68 },
+  { id: 'kioto', nombre: 'Kioto', jp: '京都', lon: 135.77, lat: 35.01 },
+  { id: 'osaka', nombre: 'Osaka', jp: '大阪', lon: 135.5, lat: 34.69 },
+  { id: 'kobe', nombre: 'Kobe', jp: '神戸', lon: 135.19, lat: 34.69 },
+  { id: 'himeji', nombre: 'Himeji', jp: '姫路', lon: 134.69, lat: 34.83 },
+  { id: 'hiroshima', nombre: 'Hiroshima', jp: '広島', lon: 132.46, lat: 34.39 },
+  { id: 'miyajima', nombre: 'Miyajima', jp: '宮島', lon: 132.3, lat: 34.3 },
+  { id: 'fukuoka', nombre: 'Fukuoka', jp: '福岡', lon: 130.4, lat: 33.59 },
+  { id: 'sapporo', nombre: 'Sapporo', jp: '札幌', lon: 141.35, lat: 43.06 },
+  { id: 'hakodate', nombre: 'Hakodate', jp: '函館', lon: 140.73, lat: 41.77 },
+  { id: 'nara', nombre: 'Nara', jp: '奈良', lon: 135.83, lat: 34.68 },
+  { id: 'nikko', nombre: 'Nikko', jp: '日光', lon: 139.6, lat: 36.75 },
+  { id: 'utsunomiya', nombre: 'Utsunomiya', jp: '宇都宮', lon: 139.88, lat: 36.56 },
+  { id: 'kamakura', nombre: 'Kamakura', jp: '鎌倉', lon: 139.55, lat: 35.32 },
+  { id: 'hakone', nombre: 'Hakone', jp: '箱根', lon: 139.02, lat: 35.23 },
+  { id: 'kawaguchiko', nombre: 'Kawaguchiko', jp: '河口湖', lon: 138.76, lat: 35.5 },
+  { id: 'fujiyoshida', nombre: 'Fujiyoshida', jp: '富士吉田', lon: 138.79, lat: 35.44 },
+  { id: 'shirakawago', nombre: 'Shirakawago', jp: '白川郷', lon: 136.9, lat: 36.26 },
+  { id: 'takayama', nombre: 'Takayama', jp: '高山', lon: 137.25, lat: 36.14 },
+  { id: 'kanazawa', nombre: 'Kanazawa', jp: '金沢', lon: 136.63, lat: 36.56 },
+  { id: 'nagoya', nombre: 'Nagoya', jp: '名古屋', lon: 136.91, lat: 35.18 },
+  { id: 'narita', nombre: 'Ciudad Narita', jp: '成田', lon: 140.32, lat: 35.78 },
 ];
+
+/** Color de cada ciudad en el plan y en el cartel del día. */
+const COLORES_CIUDAD: Partial<Record<CiudadPrincipalId, string>> = {
+  tokio: '#233D58',
+  hakone: '#3A7D5C',
+  kioto: '#8F6418',
+  osaka: '#D93829',
+};
+
+export function colorCiudad(id: CiudadPrincipalId): string {
+  return COLORES_CIUDAD[id] ?? '#6B5B95';
+}
 
 export interface Atraccion {
   id: string;
@@ -82,7 +103,6 @@ export interface Atraccion {
 }
 
 export const ATRACCIONES: readonly Atraccion[] = [
-  // Atracciones con reserva especial
   { id: 'ghibli-park', nombre: 'Parque Ghibli', ciudad: 'nagoya', tipo: 'reserva' },
   { id: 'museo-ghibli', nombre: 'Museo Ghibli', ciudad: 'tokio', tipo: 'reserva' },
   { id: 'usj', nombre: 'USJ', ciudad: 'osaka', tipo: 'reserva' },
@@ -99,16 +119,59 @@ export const ATRACCIONES: readonly Atraccion[] = [
   { id: 'teamlab-borderless', nombre: 'TeamLab: Borderless', ciudad: 'tokio', tipo: 'reserva' },
   { id: 'teamlab-planets', nombre: 'TeamLab: Planets', ciudad: 'tokio', etiqueta: 'Odaiba', tipo: 'reserva' },
   { id: 'teamlab-biovortex', nombre: 'TeamLab: Biovortex', ciudad: 'kioto', tipo: 'reserva' },
-
-  // Experiencias con reserva
   { id: 'daikoku-pa', nombre: 'Daikoku PA', ciudad: 'tokio', tipo: 'experiencia' },
   { id: 'tren-kawaguchiko', nombre: 'Tren a Kawaguchiko', ciudad: 'kawaguchiko', tipo: 'experiencia' },
   { id: 'bus-shirakawago', nombre: 'Bus a Shirakawago', ciudad: 'shirakawago', tipo: 'experiencia' },
   { id: 'tren-takayama', nombre: 'Tren a Takayama', ciudad: 'takayama', tipo: 'experiencia' },
 ];
 
+/** Líneas de Shinkansen de JR más usadas. Se eligen en el menú de la pestaña JR Pass. */
+export const LINEAS_SHINKANSEN: readonly { id: string; nombre: string; tramo: string }[] = [
+  { id: 'tokaido', nombre: 'JR Tokaido Shinkansen', tramo: 'Tokio – Shin-Osaka' },
+  { id: 'sanyo', nombre: 'JR Sanyo Shinkansen', tramo: 'Shin-Osaka – Hakata' },
+  { id: 'kyushu', nombre: 'JR Kyushu Shinkansen', tramo: 'Hakata – Kagoshima-Chuo' },
+  { id: 'tohoku', nombre: 'JR Tohoku Shinkansen', tramo: 'Tokio – Shin-Aomori' },
+  { id: 'hokkaido', nombre: 'JR Hokkaido Shinkansen', tramo: 'Shin-Aomori – Shin-Hakodate-Hokuto' },
+  { id: 'joetsu', nombre: 'JR Joetsu Shinkansen', tramo: 'Tokio – Niigata' },
+  { id: 'hokuriku', nombre: 'JR Hokuriku Shinkansen', tramo: 'Tokio – Tsuruga' },
+  { id: 'yamagata', nombre: 'JR Yamagata Shinkansen', tramo: 'Fukushima – Shinjo' },
+  { id: 'akita', nombre: 'JR Akita Shinkansen', tramo: 'Morioka – Akita' },
+  { id: 'otra', nombre: 'Otra línea', tramo: 'Escribe la ruta a mano' },
+];
+
+/** Precios del JR Pass en yenes, por duración. */
+export const PASES_JR: readonly { dias: number; precioYen: number }[] = [
+  { dias: 7, precioYen: 50000 },
+  { dias: 14, precioYen: 80000 },
+  { dias: 21, precioYen: 100000 },
+];
+
+/** Opciones de transporte para una actividad de tipo transporte. */
+export const MEDIOS_TRANSPORTE: readonly { id: MedioTransporte; nombre: string }[] = [
+  { id: 'metro', nombre: 'Metro' },
+  { id: 'tren', nombre: 'Tren' },
+  { id: 'tren-jr', nombre: 'Tren JR' },
+  { id: 'bus', nombre: 'Bus' },
+  { id: 'ferry', nombre: 'Ferry' },
+  { id: 'teleferico', nombre: 'Teleférico' },
+  { id: 'funicular', nombre: 'Funicular' },
+];
+
+/** Tipos de actividad que se eligen al agregar una actividad. */
+export const TIPOS_ACTIVIDAD: readonly { id: TipoActividad; nombre: string }[] = [
+  { id: 'interes', nombre: 'Punto de interés' },
+  { id: 'transporte', nombre: 'Transporte' },
+  { id: 'hospedaje', nombre: 'Hospedaje' },
+  { id: 'camino', nombre: 'Camino a' },
+  { id: 'libre', nombre: 'Escribir libremente' },
+];
+
 export function nombreCiudad(id: CiudadPrincipalId): string {
   return CIUDADES_PRINCIPALES.find((c) => c.id === id)?.nombre ?? id;
+}
+
+export function kanjiCiudad(id: CiudadPrincipalId): string {
+  return CIUDADES_PRINCIPALES.find((c) => c.id === id)?.jp ?? '';
 }
 
 /** Nombre de una atracción con su lugar entre paréntesis. Ejemplo: "TeamLab: Planets (Odaiba)". */
@@ -118,6 +181,11 @@ export function etiquetaAtraccion(a: Atraccion): string {
 
 export function etiquetaAeropuerto(codigo: string): string {
   return AEROPUERTOS.find((a) => a.codigo === codigo)?.nombre ?? '';
+}
+
+/** Ciudad del plan que corresponde a un aeropuerto, o undefined si no hay aeropuerto. */
+export function ciudadDeAeropuerto(codigo: string): CiudadPrincipalId | undefined {
+  return AEROPUERTOS.find((a) => a.codigo === codigo)?.ciudad;
 }
 
 /** Enlace de Google Maps que busca la ciudad. Se abre en una pestaña nueva. */

@@ -2,6 +2,7 @@ import { ArrowRight, MapPin, Monitor } from 'lucide-react';
 import { PageHeader } from '../../components/ui/Typography';
 import type { Alojamiento, Viaje } from '../../types/trip';
 import { fechaCorta, fechaEtiqueta } from '../../lib/format';
+import { colorCiudad, nombreCiudad } from '../../data/catalogos';
 
 interface Props {
   viaje: Viaje;
@@ -17,7 +18,7 @@ function noches(a: Alojamiento): number {
 /** Hospedaje: alojamientos del viaje con fechas, dirección y mapa. */
 export function HospedajeScreen({ viaje }: Props) {
   const total = viaje.alojamientos.reduce((n, a) => n + noches(a), 0);
-  const ciudades = [...new Set(viaje.alojamientos.map((a) => viaje.ciudades[a.ciudad].nombre))].join(', ');
+  const ciudades = [...new Set(viaje.alojamientos.map((a) => nombreCiudad(a.ciudad)))].join(', ');
 
   return (
     <div>
@@ -28,7 +29,7 @@ export function HospedajeScreen({ viaje }: Props) {
 
       <ul className="space-y-4 px-5 pb-8">
         {viaje.alojamientos.map((a) => {
-          const color = `var(--${a.ciudad})`;
+          const color = colorCiudad(a.ciudad);
           const n = noches(a);
           return (
             <li key={a.id} className="tarjeta-sombra overflow-hidden rounded-2xl border border-borde bg-tarjeta">
@@ -39,7 +40,7 @@ export function HospedajeScreen({ viaje }: Props) {
               >
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-tinta2">
-                    {viaje.ciudades[a.ciudad].nombre}
+                    {nombreCiudad(a.ciudad)}
                   </p>
                   <h2 className="mt-1 text-lg text-indigo">{a.nombre}</h2>
                   <p className="mt-1 text-sm text-tinta2">

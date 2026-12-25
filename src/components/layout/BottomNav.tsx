@@ -5,8 +5,8 @@ export type Pantalla = 'ficha' | 'plan' | 'traductor' | 'transporte' | 'hospedaj
 const ITEMS: { id: Pantalla; label: string; Icono: LucideIcon }[] = [
   { id: 'ficha', label: 'Ficha', Icono: User },
   { id: 'plan', label: 'Plan', Icono: CalendarDays },
-  { id: 'traductor', label: 'Traductor', Icono: Languages },
-  { id: 'transporte', label: 'Transporte', Icono: TrainFront },
+  { id: 'traductor', label: 'ことば', Icono: Languages },
+  { id: 'transporte', label: 'JR Pass', Icono: TrainFront },
   { id: 'hospedaje', label: 'Hospedaje', Icono: BedDouble },
   { id: 'gastos', label: 'Gastos', Icono: Wallet },
 ];

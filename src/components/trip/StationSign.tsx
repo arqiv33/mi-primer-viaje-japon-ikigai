@@ -6,10 +6,12 @@ interface Props {
   fecha: string;
   ciudad: string;
   jp: string;
+  /** Texto pequeño opcional, por ejemplo "Llegada a Japón". */
+  etiqueta?: string;
 }
 
 /** Cabecera del día en Azul Índigo: día, fecha, ciudad y la mascota Iki. */
-export function StationSign({ numeroDia, fecha, ciudad, jp }: Props) {
+export function StationSign({ numeroDia, fecha, ciudad, jp, etiqueta }: Props) {
   return (
     <section className="relative overflow-hidden bg-indigo px-5 pb-7 pt-6 text-indigo-texto" aria-label="Día actual">
       <div className="flex flex-wrap gap-2">
@@ -19,7 +21,8 @@ export function StationSign({ numeroDia, fecha, ciudad, jp }: Props) {
         </span>
       </div>
 
-      <h1 className="mt-5 pr-24 text-[34px] leading-tight text-white">{ciudad}</h1>
+      {etiqueta && <p className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#C7D0DC]">{etiqueta}</p>}
+      <h1 className={`${etiqueta ? 'mt-1' : 'mt-5'} pr-24 text-[34px] leading-tight text-white`}>{ciudad}</h1>
       <p className="jp mt-1 text-lg text-[#C7D0DC]">{jp}</p>
 
       <img

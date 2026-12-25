@@ -1,68 +1,79 @@
 import { useState } from 'react';
-import { ArrowLeft, Languages, Plus, TrainFront } from 'lucide-react';
+import { ArrowLeft, Plane, Plus } from 'lucide-react';
 import { StationSign } from '../../components/trip/StationSign';
 import { DayStrip } from '../../components/trip/DayStrip';
-import { StopItem } from '../../components/trip/StopItem';
+import { ActividadItem } from '../../components/trip/ActividadItem';
 import { Button } from '../../components/ui/Button';
 import { Etiqueta, Tarjeta } from '../../components/ui/Typography';
-import type { Ciudad, CiudadId, DiaViaje, Parada } from '../../types/trip';
-import type { Pantalla } from '../../components/layout/BottomNav';
-import { fechaCorta } from '../../lib/format';
+import { campo } from '../ficha/controles';
+import { colorCiudad, etiquetaAeropuerto, kanjiCiudad, nombreCiudad } from '../../data/catalogos';
+import { costoTransporteDelDia, opcionesCiudad } from '../../lib/actividades';
+import { yenes } from '../../lib/format';
+import type { Actividad, Alojamiento, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
+import { AgregarActividad } from './AgregarActividad';
 
 interface Props {
-  dias: DiaViaje[];
+  plan: Plan;
+  ficha: Ficha;
+  alojamientos: Alojamiento[];
   indice: number;
-  ciudades: Record<CiudadId, Ciudad>;
   hechas: Set<string>;
   onVolver: () => void;
   onSeleccionar: (indice: number) => void;
-  onActualizar: (cambio: { ciudad?: CiudadId; titulo?: string }) => void;
-  onAgregarParada: (parada: Omit<Parada, 'id'>) => void;
-  onEliminarParada: (id: string) => void;
-  onAlternarParada: (id: string) => void;
-  onNavegar: (p: Pantalla) => void;
+  onActualizar: (cambio: { ciudad?: CiudadPrincipalId; titulo?: string }) => void;
+  onAgregar: (actividad: Omit<Actividad, 'id'>) => void;
+  onEliminar: (id: string) => void;
+  onAlternar: (id: string) => void;
 }
 
-const CIUDADES_ORDEN: CiudadId[] = ['vuelo', 'tokio', 'hakone', 'kioto', 'osaka'];
+/** Fila fija de llegada o salida: se toma de la Ficha y no se edita aquí. */
+function ItemFijo({ etiqueta, aeropuerto, hora, color }: { etiqueta: string; aeropuerto: string; hora: string; color: string }) {
+  return (
+    <li
+      className="tarjeta-sombra flex items-center gap-3 rounded-2xl border border-indigo/30 bg-superficie p-4"
+      style={{ borderLeft: `3px solid ${color}` }}
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tarjeta text-indigo">
+        <Plane size={18} aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-tinta2">
+          {etiqueta}
+          {hora ? ` · ${hora}` : ''}
+        </p>
+        <h3 className="mt-0.5 text-base text-tinta">{aeropuerto || 'Aeropuerto por definir'}</h3>
+        <p className="mt-1 text-xs text-tinta2">Tomado de la Ficha.</p>
+      </div>
+    </li>
+  );
+}
 
-const campo =
-  'w-full rounded-xl border border-borde bg-superficie px-3 py-2.5 text-base text-tinta placeholder:text-tinta2 focus:outline-none focus:ring-2 focus:ring-indigo';
-
-/** Vista de un día: ciudad, título, paradas y edición de paradas. */
+/** Ficha de un día: ciudad, título y actividades, con el botón AÑADIR ACTIVIDAD. */
 export function DetalleDia({
-  dias,
+  plan,
+  ficha,
+  alojamientos,
   indice,
-  ciudades,
   hechas,
   onVolver,
   onSeleccionar,
   onActualizar,
-  onAgregarParada,
-  onEliminarParada,
-  onAlternarParada,
-  onNavegar,
+  onAgregar,
+  onEliminar,
+  onAlternar,
 }: Props) {
-  const dia = dias[indice];
-  const ciudad = ciudades[dia.ciudad];
-  const color = `var(--${dia.ciudad})`;
-  const totalHechas = dia.paradas.filter((p) => hechas.has(p.id)).length;
+  const dia = plan.dias[indice];
+  const esPrimero = indice === 0;
+  const esUltimo = indice === plan.dias.length - 1;
+  const color = colorCiudad(dia.ciudad);
+  const opciones = opcionesCiudad(ficha, dia.ciudad);
+  const costo = costoTransporteDelDia(dia);
+  const totalHechas = dia.actividades.filter((a) => hechas.has(a.id)).length;
+  const [agregando, setAgregando] = useState(false);
 
-  const [hora, setHora] = useState('');
-  const [titulo, setTitulo] = useState('');
-  const [detalle, setDetalle] = useState('');
-  const [error, setError] = useState('');
-
-  function agregar() {
-    if (!titulo.trim()) {
-      setError('Escribe el nombre de la parada.');
-      return;
-    }
-    onAgregarParada({ hora: hora.trim() || undefined, titulo: titulo.trim(), detalle: detalle.trim() || undefined });
-    setHora('');
-    setTitulo('');
-    setDetalle('');
-    setError('');
-  }
+  const llegada = ficha.vuelo.llegada;
+  const salida = ficha.vuelo.salida;
+  const etiquetaCabecera = esPrimero ? 'Llegada a Japón' : esUltimo ? 'Salida de Japón' : '';
 
   return (
     <div>
@@ -77,39 +88,44 @@ export function DetalleDia({
       </div>
 
       <div className="mt-3">
-        <StationSign numeroDia={indice + 1} fecha={dia.fecha} ciudad={ciudad.nombre} jp={ciudad.jp} />
+        <StationSign
+          numeroDia={indice + 1}
+          fecha={dia.fecha}
+          ciudad={nombreCiudad(dia.ciudad)}
+          jp={kanjiCiudad(dia.ciudad)}
+          etiqueta={etiquetaCabecera}
+        />
       </div>
 
       <div className="pt-4">
-        <DayStrip dias={dias} actual={indice} ciudades={ciudades} onSeleccionar={onSeleccionar} />
+        <DayStrip dias={plan.dias} actual={indice} onSeleccionar={onSeleccionar} />
       </div>
 
       <div className="space-y-6 px-5 pb-8">
-        {/* Ciudad y título del día */}
+        {/* Ficha del día */}
         <Tarjeta className="space-y-4">
-          <Etiqueta>Ciudad del día</Etiqueta>
-          <div className="flex flex-wrap gap-2">
-            {CIUDADES_ORDEN.map((id) => {
-              const activo = dia.ciudad === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={activo}
-                  data-editable
-                  onClick={() => onActualizar({ ciudad: id })}
-                  className="flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition"
-                  style={{
-                    background: activo ? `var(--${id})` : 'var(--tarjeta)',
-                    color: activo ? '#FFFFFF' : 'var(--tinta)',
-                    borderColor: activo ? `var(--${id})` : 'var(--borde)',
-                  }}
-                >
-                  {ciudades[id].nombre}
-                </button>
-              );
-            })}
-          </div>
+          <Etiqueta>Ficha del día</Etiqueta>
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-semibold text-tinta">Ciudad</span>
+            <select
+              className={campo}
+              value={dia.ciudad}
+              disabled={esPrimero || esUltimo}
+              onChange={(e) => onActualizar({ ciudad: e.target.value as CiudadPrincipalId })}
+            >
+              {opciones.map((id) => (
+                <option key={id} value={id}>
+                  {nombreCiudad(id)}
+                </option>
+              ))}
+            </select>
+            {(esPrimero || esUltimo) && (
+              <span className="text-xs text-tinta2">
+                Definida por el aeropuerto de {esPrimero ? 'llegada' : 'salida'} de la Ficha.
+              </span>
+            )}
+          </label>
 
           <label className="block space-y-1.5">
             <span className="text-sm font-semibold text-tinta">Título del día</span>
@@ -122,88 +138,80 @@ export function DetalleDia({
           </label>
         </Tarjeta>
 
-        {/* Accesos rápidos */}
-        <div className="grid grid-cols-2 gap-2">
-          <Button variante="primario" icono={<Languages size={18} />} onClick={() => onNavegar('traductor')}>
-            Traductor
-          </Button>
-          <Button variante="indigo" icono={<TrainFront size={18} />} onClick={() => onNavegar('transporte')}>
-            Transporte
-          </Button>
-        </div>
-
-        {/* Paradas */}
+        {/* Actividades */}
         <section className="space-y-3">
-          <Etiqueta derecha={`${totalHechas} de ${dia.paradas.length} hechas`}>
-            Paradas · {fechaCorta(dia.fecha)}
-          </Etiqueta>
+          <Etiqueta derecha={`${totalHechas} de ${dia.actividades.length} hechas`}>Actividades</Etiqueta>
 
-          {dia.paradas.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-borde bg-tarjeta p-4 text-sm text-tinta2">
-              Aún no hay paradas. Agrega la primera con el formulario de abajo.
+          {costo > 0 && (
+            <p className="rounded-xl bg-superficie px-4 py-3 text-sm text-tinta2">
+              Transporte del día:{' '}
+              <span className="font-semibold text-indigo [font-variant-numeric:tabular-nums]">≈ {yenes(costo)}</span>
             </p>
-          ) : (
-            <ul className="space-y-3">
-              {dia.paradas.map((parada) => (
-                <StopItem
-                  key={parada.id}
-                  parada={parada}
-                  color={color}
-                  hecha={hechas.has(parada.id)}
-                  onAlternar={() => onAlternarParada(parada.id)}
-                  onEliminar={() => onEliminarParada(parada.id)}
-                />
-              ))}
-            </ul>
           )}
+
+          <Button
+            bloque
+            variante="indigo"
+            className="solo-editor"
+            icono={<Plus size={18} />}
+            onClick={() => setAgregando((v) => !v)}
+          >
+            {agregando ? 'CERRAR' : 'AÑADIR ACTIVIDAD'}
+          </Button>
+
+          {agregando && (
+            <AgregarActividad
+              dia={dia}
+              ficha={ficha}
+              alojamientos={alojamientos}
+              onGuardar={(a) => {
+                onAgregar(a);
+                setAgregando(false);
+              }}
+              onCancelar={() => setAgregando(false)}
+            />
+          )}
+
+          <ul className="space-y-3">
+            {esPrimero && (
+              <ItemFijo
+                etiqueta="Llegada"
+                aeropuerto={etiquetaAeropuerto(llegada.aeropuerto)}
+                hora={llegada.hora}
+                color={color}
+              />
+            )}
+
+            {dia.actividades.length === 0 && !esPrimero && !esUltimo && (
+              <p className="rounded-2xl border border-dashed border-borde bg-tarjeta p-4 text-sm text-tinta2">
+                Aún no hay actividades. Usa AÑADIR ACTIVIDAD para empezar.
+              </p>
+            )}
+
+            {dia.actividades.map((a) => (
+              <ActividadItem
+                key={a.id}
+                actividad={a}
+                color={color}
+                hecha={hechas.has(a.id)}
+                onAlternar={() => onAlternar(a.id)}
+                onEliminar={() => onEliminar(a.id)}
+              />
+            ))}
+
+            {esUltimo && (
+              <ItemFijo
+                etiqueta="Salida"
+                aeropuerto={etiquetaAeropuerto(salida.aeropuerto)}
+                hora={salida.hora}
+                color={color}
+              />
+            )}
+          </ul>
         </section>
 
-        {/* Agregar parada */}
-        <Tarjeta className="solo-editor space-y-4">
-          <Etiqueta>Agregar parada</Etiqueta>
-          <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-2">
-            <input
-              value={hora}
-              onChange={(e) => setHora(e.target.value)}
-              placeholder="Hora"
-              aria-label="Hora o franja de la parada"
-              className={`${campo} [font-variant-numeric:tabular-nums]`}
-            />
-            <input
-              value={titulo}
-              onChange={(e) => {
-                setTitulo(e.target.value);
-                setError('');
-              }}
-              placeholder="Nombre de la parada"
-              aria-label="Nombre de la parada"
-              className={campo}
-            />
-          </div>
-          <input
-            value={detalle}
-            onChange={(e) => setDetalle(e.target.value)}
-            placeholder="Detalle (opcional)"
-            aria-label="Detalle de la parada"
-            className={campo}
-          />
-          {error && <p className="text-sm font-semibold text-acento">{error}</p>}
-          <Button bloque icono={<Plus size={18} />} onClick={agregar}>
-            Agregar parada
-          </Button>
-        </Tarjeta>
-
-        {/* Clima de ejemplo */}
-        <Tarjeta>
-          <Etiqueta>{ciudad.nombre} ahora mismo</Etiqueta>
-          <div className="mt-3 flex items-end gap-3">
-            <span className="text-4xl font-bold text-indigo [font-variant-numeric:tabular-nums]">22°</span>
-            <span className="pb-1 text-base">Casi despejado</span>
-          </div>
-          <p className="mt-2 text-sm text-tinta2">Máx 24° · mín 15° · lluvia 10 % · viento 8 km/h</p>
-          <p className="mt-2 text-xs text-tinta2">Datos de ejemplo. El clima real llegará con la conexión.</p>
-        </Tarjeta>
       </div>
     </div>
   );
 }
+

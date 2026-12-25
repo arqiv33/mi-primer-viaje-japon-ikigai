@@ -1,7 +1,4 @@
-/** Identificador de ciudad o bloque del viaje. 'vuelo' es un día de desplazamiento. */
-export type CiudadId = 'vuelo' | 'tokio' | 'hakone' | 'kioto' | 'osaka';
-
-/** Ciudades que pueden elegirse como interés principal y aparecer en el mapa de la Ficha. */
+/** Ciudades que pueden elegirse en la Ficha y en el plan. */
 export type CiudadPrincipalId =
   | 'tokio'
   | 'kioto'
@@ -29,30 +26,37 @@ export type CiudadPrincipalId =
 /** Tipo de servicio contratado. Cadena vacía si aún no se ha elegido. */
 export type TipoServicio = 'light' | 'full' | '';
 
-export interface Ciudad {
-  nombre: string;
-  jp: string;
-}
+/** Tipos de actividad que se pueden agregar al día. */
+export type TipoActividad = 'interes' | 'hospedaje' | 'camino' | 'transporte' | 'libre';
 
-export interface Parada {
+/** Medios de transporte disponibles en un trayecto. */
+export type MedioTransporte = 'metro' | 'tren' | 'tren-jr' | 'bus' | 'ferry' | 'teleferico' | 'funicular';
+
+/** Una actividad dentro de un día del plan. */
+export interface Actividad {
   id: string;
-  /** Hora exacta ("09:30") o franja ("Mañana", "Tarde", "Noche"). */
-  hora?: string;
+  tipo: TipoActividad;
+  /** Nombre del lugar, hospedaje, destino, trayecto o texto libre. */
   titulo: string;
-  detalle?: string;
-  nota?: string;
-  esVuelo?: boolean;
+  /** Hora "HH:MM", o cadena vacía. */
+  hora: string;
+  nota: string;
+  /** Solo en actividades de transporte. */
+  medio?: MedioTransporte;
+  /** Solo en actividades de transporte: costo aproximado en yenes. */
+  costoYen?: number;
 }
 
+/** Un día del plan. */
 export interface DiaViaje {
   /** Fecha ISO AAAA-MM-DD. El día de la semana se calcula a partir de ella. */
   fecha: string;
-  ciudad: CiudadId;
+  ciudad: CiudadPrincipalId;
   titulo: string;
-  paradas: Parada[];
+  actividades: Actividad[];
 }
 
-/** Duración real del viaje y plan día a día generado a partir de ella. */
+/** Plan del viaje: se ajusta solo con la llegada y la salida de la Ficha. */
 export interface Plan {
   inicio: string;
   fin: string;
@@ -94,7 +98,7 @@ export interface Ficha {
 
 export interface Alojamiento {
   id: string;
-  ciudad: CiudadId;
+  ciudad: CiudadPrincipalId;
   nombre: string;
   entrada: string;
   salida: string;
@@ -110,15 +114,15 @@ export interface Frase {
   romaji: string;
 }
 
-export interface Ruta {
+/** Una ruta de Shinkansen agregada a la viabilidad del JR Pass. */
+export interface RutaShinkansen {
   id: string;
-  etiqueta: string;
+  /** Nombre de la línea, por ejemplo "JR Tokaido Shinkansen". */
+  linea: string;
   desde: string;
   hasta: string;
-  duracion: string;
-  precioYen: number;
-  lineas: string[];
-  consejo?: string;
+  /** Costo estimado en yenes, capturado a mano. */
+  costoYen: number;
 }
 
 export interface Gasto {
@@ -128,20 +132,16 @@ export interface Gasto {
   yen: number;
 }
 
-/** Datos fijos del viaje: ciudades, hospedaje, frases, rutas y presupuesto. */
+/** Datos fijos del viaje: hospedaje, frases y presupuesto. Todo en yenes. */
 export interface Viaje {
   titulo: string;
   subtitulo: string;
-  ciudades: Record<CiudadId, Ciudad>;
   alojamientos: Alojamiento[];
   frases: Frase[];
-  rutas: Ruta[];
   presupuesto: {
-    /** Yenes por cada peso mexicano (tipo de cambio de referencia, editable). */
-    tasaYenPorMxn: number;
     /** Presupuesto diario en yenes. */
     diarioYen: number;
-    /** Presupuesto total del viaje en pesos mexicanos, sin vuelos ni alojamiento. */
-    totalMxn: number;
+    /** Presupuesto total del viaje en yenes, sin vuelos ni alojamiento. */
+    totalYen: number;
   };
 }

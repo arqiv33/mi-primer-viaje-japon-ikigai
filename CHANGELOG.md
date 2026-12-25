@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## 0.5.0 · Plan ligado a la Ficha, ことば y JR Pass
+
+- Plan: la estadía se calcula sola desde la llegada y la salida de la Ficha. El primer día empieza en el aeropuerto de llegada y el último termina en el de salida.
+- Ficha del día: ciudad (menú con las ciudades de la Ficha), título y lista de actividades con el botón AÑADIR ACTIVIDAD.
+- Actividades: punto de interés, transporte (Metro, Tren, Tren JR, Bus, Ferry, Teleférico, Funicular, con costo aproximado en yenes), hospedaje, camino a y nota libre.
+- Pestaña ことば (kotoba): frases clave en japonés con romaji y botón ESCUCHAR (voz del dispositivo).
+- Pestaña JR Pass: viabilidad del JR Pass por rutas de Shinkansen, con menú de líneas, registro manual y recomendaciones de Ikigai.
+- Todos los precios en yenes. Se retiraron los pesos mexicanos y el conversor de Gastos.
+
 ## 0.4.0 · Mapa en pixel art, base de datos y enlace para el cliente
 
 - Ciudades: Sapporo, Hakodate y Utsunomiya.

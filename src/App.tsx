@@ -6,15 +6,16 @@ import { viaje } from './data/trip.example';
 import { FichaScreen } from './features/ficha/FichaScreen';
 import { PlanScreen } from './features/plan/PlanScreen';
 import { TranslateScreen } from './features/translate/TranslateScreen';
-import { TransitScreen } from './features/transit/TransitScreen';
+import { JrPassScreen } from './features/jrpass/JrPassScreen';
 import { HospedajeScreen } from './features/hospedaje/HospedajeScreen';
 import { ExpensesScreen } from './features/expenses/ExpensesScreen';
 import { generarCodigo, esCodigoValido } from './lib/codigo';
 import { itinerarioDemo, itinerarioVacio, type DatosItinerario } from './lib/itinerario';
-import { generarDias } from './lib/plan';
+import { sincronizarPlan } from './lib/plan';
 import { fechaCorta } from './lib/format';
 import { backendConfigurado, guardarItinerario, leerItinerario } from './services/itinerarios';
-import type { CiudadId, Gasto, Parada, Plan } from './types/trip';
+import type { Actividad, CiudadPrincipalId, Ficha, Gasto, RutaShinkansen } from './types/trip';
+import { nuevoId } from './lib/actividades';
 
 type EstadoCarga = 'cargando' | 'listo' | 'no-encontrado' | 'sin-conexion';
 
@@ -125,13 +126,9 @@ export default function App() {
   const diaGastos = plan.dias[diaActivo];
   const etiquetaDia = diaGastos ? `Día ${diaActivo + 1} · ${fechaCorta(diaGastos.fecha)}` : 'Sin días definidos';
 
-  function cambiarPlan(fn: (p: Plan) => Plan) {
-    setDatos((d) => ({ ...d, plan: fn(d.plan) }));
-  }
-
-  function cambiarDuracion(inicio: string, fin: string) {
-    cambiarPlan((p) => ({ inicio, fin, dias: generarDias(inicio, fin, p.dias) }));
-    setDiaSeleccionado(null);
+  /** Cambia la Ficha y ajusta el plan a sus fechas y aeropuertos. */
+  function cambiarFicha(f: Ficha) {
+    setDatos((d) => ({ ...d, ficha: f, plan: sincronizarPlan(f, d.plan) }));
   }
 
   function elegirDia(indice: number | null) {
@@ -139,28 +136,54 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }
 
-  function actualizarDia(indice: number, cambio: { ciudad?: CiudadId; titulo?: string }) {
-    cambiarPlan((p) => ({ ...p, dias: p.dias.map((d, i) => (i === indice ? { ...d, ...cambio } : d)) }));
-  }
-
-  function agregarParada(indice: number, parada: Omit<Parada, 'id'>) {
-    const nueva: Parada = { ...parada, id: `p${Date.now()}` };
-    cambiarPlan((p) => ({ ...p, dias: p.dias.map((d, i) => (i === indice ? { ...d, paradas: [...d.paradas, nueva] } : d)) }));
-  }
-
-  function eliminarParada(indice: number, id: string) {
-    cambiarPlan((p) => ({
-      ...p,
-      dias: p.dias.map((d, i) => (i === indice ? { ...d, paradas: d.paradas.filter((x) => x.id !== id) } : d)),
+  function actualizarDia(indice: number, cambio: { ciudad?: CiudadPrincipalId; titulo?: string }) {
+    setDatos((d) => ({
+      ...d,
+      plan: { ...d.plan, dias: d.plan.dias.map((dia, i) => (i === indice ? { ...dia, ...cambio } : dia)) },
     }));
-    setDatos((d) => ({ ...d, hechas: d.hechas.filter((x) => x !== id) }));
   }
 
-  function alternarParada(id: string) {
+  function agregarActividad(indice: number, actividad: Omit<Actividad, 'id'>) {
+    const nueva: Actividad = { ...actividad, id: nuevoId() };
+    setDatos((d) => ({
+      ...d,
+      plan: {
+        ...d.plan,
+        dias: d.plan.dias.map((dia, i) => (i === indice ? { ...dia, actividades: [...dia.actividades, nueva] } : dia)),
+      },
+    }));
+  }
+
+  function eliminarActividad(indice: number, id: string) {
+    setDatos((d) => ({
+      ...d,
+      hechas: d.hechas.filter((x) => x !== id),
+      plan: {
+        ...d.plan,
+        dias: d.plan.dias.map((dia, i) =>
+          i === indice ? { ...dia, actividades: dia.actividades.filter((a) => a.id !== id) } : dia,
+        ),
+      },
+    }));
+  }
+
+  function alternarActividad(id: string) {
     setDatos((d) => ({
       ...d,
       hechas: d.hechas.includes(id) ? d.hechas.filter((x) => x !== id) : [...d.hechas, id],
     }));
+  }
+
+  function agregarRutaJr(ruta: Omit<RutaShinkansen, 'id'>) {
+    setDatos((d) => ({ ...d, jrpass: { ...d.jrpass, rutas: [...d.jrpass.rutas, { ...ruta, id: nuevoId() }] } }));
+  }
+
+  function eliminarRutaJr(id: string) {
+    setDatos((d) => ({ ...d, jrpass: { ...d.jrpass, rutas: d.jrpass.rutas.filter((r) => r.id !== id) } }));
+  }
+
+  function cambiarRecomendacionesJr(texto: string) {
+    setDatos((d) => ({ ...d, jrpass: { ...d.jrpass, recomendaciones: texto } }));
   }
 
   function anadirGasto(g: Omit<Gasto, 'id' | 'dia'>) {
@@ -220,29 +243,35 @@ export default function App() {
       />
 
       {pantalla === 'ficha' && (
-        <FichaScreen ficha={datos.ficha} onCambiar={(f) => setDatos((d) => ({ ...d, ficha: f }))} />
+        <FichaScreen ficha={datos.ficha} onCambiar={cambiarFicha} />
       )}
 
       {pantalla === 'plan' && (
         <PlanScreen
           plan={plan}
-          ciudades={viaje.ciudades}
+          ficha={datos.ficha}
+          alojamientos={viaje.alojamientos}
           hechas={hechas}
           diaSeleccionado={diaSeleccionado}
           onSeleccionarDia={elegirDia}
-          onCambiarDuracion={cambiarDuracion}
           onActualizarDia={actualizarDia}
-          onAgregarParada={agregarParada}
-          onEliminarParada={eliminarParada}
-          onAlternarParada={alternarParada}
-          onNavegar={setPantalla}
+          onAgregarActividad={agregarActividad}
+          onEliminarActividad={eliminarActividad}
+          onAlternarActividad={alternarActividad}
         />
       )}
 
       {pantalla === 'traductor' && <TranslateScreen frases={viaje.frases} />}
 
       {pantalla === 'transporte' && (
-        <TransitScreen rutas={viaje.rutas} tasaYenPorMxn={viaje.presupuesto.tasaYenPorMxn} />
+        <JrPassScreen
+          rutas={datos.jrpass.rutas}
+          recomendaciones={datos.jrpass.recomendaciones}
+          diasEstadia={plan.dias.length}
+          onAgregar={agregarRutaJr}
+          onEliminar={eliminarRutaJr}
+          onCambiarRecomendaciones={cambiarRecomendacionesJr}
+        />
       )}
 
       {pantalla === 'hospedaje' && <HospedajeScreen viaje={viaje} />}
