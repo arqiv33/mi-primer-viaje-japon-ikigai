@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.0.0 · Calendario, excursiones y ITINERARIO FULL
+
+- Ficha: calendario del viaje dentro de ITINERARIO LIGHT. Muestra la ciudad de cada día (TOK, OSA…), el día de estancia en negritas y la fecha del mes. Cambios de ciudad como TOK>OSA y excursiones como OSA-HIR.
+- Ficha: AÑADIR EXCURSIÓN y CAMBIO DE CIUDAD, con el medio de transporte de cada uno.
+- ITINERARIO FULL (antes Plan): calendario con las actividades coloreadas por tipo. Rojo pastel: importante. Azul pastel: transporte. Azul pastel fuerte: transporte con reserva. Verde pastel: general. Verde pastel fuerte: bajo reserva. Naranja: restaurante o comida.
+- Pestañas en el orden: Ficha, ITI FULL, Hospedaje, JRPASS, Gastos, ことば.
+
 ## 0.9.0 · Mapa por regiones, ITINERARIO LIGHT y tipos de actividad
 
 - Ficha: ITINERARIO LIGHT, con ciudad, entrada y salida por parada. Organiza automáticamente la ciudad de cada día del plan.

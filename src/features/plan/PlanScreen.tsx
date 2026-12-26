@@ -5,6 +5,9 @@ import { diaNumero, diaSemana, fechaCorta, fechaLarga } from '../../lib/format';
 import { contarDias } from '../../lib/plan';
 import type { Actividad, Hospedaje, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
 import { DetalleDia } from './DetalleDia';
+import { CalendarioViaje } from '../calendario/CalendarioViaje';
+import { construirDias } from '../../lib/calendario';
+import { LEYENDA_ACTIVIDADES } from '../../data/catalogos';
 
 interface Props {
   plan: Plan;
@@ -61,7 +64,7 @@ export function PlanScreen(props: Props) {
 
   return (
     <div>
-      <PageHeader titulo="Plan" subtitulo="La estadía se ajusta sola con la llegada y la salida de la Ficha" />
+      <PageHeader titulo="ITINERARIO FULL" subtitulo="La estadía se ajusta sola con la llegada y la salida de la Ficha" />
 
       {/* Estadía */}
       <section className="space-y-3 px-5">
@@ -97,6 +100,27 @@ export function PlanScreen(props: Props) {
             </>
           )}
         </Tarjeta>
+      </section>
+
+      {/* Calendario con actividades por color */}
+      <section className="mt-8 space-y-4 px-5">
+        <Etiqueta>Calendario del viaje</Etiqueta>
+        <CalendarioViaje
+          dias={construirDias(ficha)}
+          actividadesPorFecha={Object.fromEntries(plan.dias.map((d) => [d.fecha, d.actividades]))}
+          onElegir={(fecha) => {
+            const i = plan.dias.findIndex((d) => d.fecha === fecha);
+            if (i >= 0) onSeleccionarDia(i);
+          }}
+        />
+        <div className="grid grid-cols-2 gap-2 text-xs text-tinta">
+          {LEYENDA_ACTIVIDADES.map((l) => (
+            <span key={l.nombre} className="flex items-center gap-2">
+              <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: l.color.fondo }} aria-hidden="true" />
+              {l.nombre}
+            </span>
+          ))}
+        </div>
       </section>
 
       {/* Plan general */}

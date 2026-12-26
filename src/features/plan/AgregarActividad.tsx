@@ -14,11 +14,11 @@ interface Props {
 }
 
 const ETIQUETA_TITULO: Record<TipoActividad, string> = {
-  interes: 'Nombre del punto de interés',
+  interes: 'Nombre de la actividad',
   transporte: 'Trayecto',
   hospedaje: 'Nombre del hospedaje',
-  alimentacion: 'Nombre del lugar',
-  reserva: 'Actividad con reserva',
+  alimentacion: 'Nombre del restaurante o comida',
+  reserva: 'Nombre de la actividad bajo reserva',
   importante: 'Describe la actividad importante',
   libre: 'Escribe libremente',
 };
@@ -31,6 +31,7 @@ export function AgregarActividad({ dia, ficha, hospedajes, onGuardar, onCancelar
   const [nota, setNota] = useState('');
   const [medio, setMedio] = useState<MedioTransporte>('metro');
   const [costo, setCosto] = useState('');
+  const [conReserva, setConReserva] = useState(false);
   const [error, setError] = useState('');
 
   // Sugerencias según la ciudad del día y lo que eligió la persona en la Ficha.
@@ -48,7 +49,7 @@ export function AgregarActividad({ dia, ficha, hospedajes, onGuardar, onCancelar
       return;
     }
     const base = { tipo, titulo: texto, hora, nota: nota.trim() };
-    onGuardar(tipo === 'transporte' ? { ...base, medio, costoYen: Number(costo) || 0 } : base);
+    onGuardar(tipo === 'transporte' ? { ...base, medio, costoYen: Number(costo) || 0, conReserva } : base);
   }
 
   return (
@@ -70,6 +71,13 @@ export function AgregarActividad({ dia, ficha, hospedajes, onGuardar, onCancelar
           ))}
         </div>
       </div>
+
+      {tipo === 'transporte' && (
+        <label className="flex items-center gap-3 rounded-xl bg-tarjeta px-4 py-3 text-sm font-semibold text-tinta">
+          <input type="checkbox" className="h-4 w-4 accent-indigo" checked={conReserva} onChange={(e) => setConReserva(e.target.checked)} />
+          Transporte con reserva
+        </label>
+      )}
 
       {tipo === 'transporte' && (
         <label className="block space-y-1.5">

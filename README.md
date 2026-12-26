@@ -32,9 +32,9 @@ npm run preview
 | Pantalla | Qué hace |
 |---|---|
 | **Ficha** | Datos de la persona viajera: nombre, nacionalidad, servicio y Concierge, pax, menores, itinerario de vuelo, intereses, ciudades, ITINERARIO LIGHT (noches por ciudad), mapa de Japón por regiones, recomendaciones y notas. |
-| **Plan** | La estadía sale de la llegada y la salida de la Ficha. Cada día tiene ciudad, título y actividades. Cada tipo de actividad tiene su color. |
+| **ITI FULL** (antes Plan) | La estadía sale de la llegada y la salida de la Ficha. Calendario del viaje con las actividades de cada día, coloreadas por tipo. |
 | **ことば** | Frases de una sola vía, agrupadas por situación, con japonés en hiragana o katakana, romaji y botón ESCUCHAR. |
-| **JR Pass** | Viabilidad del JR Pass según las rutas de Shinkansen y trenes de aeropuerto agregados, con recomendaciones de Ikigai. |
+| **JRPASS** | Viabilidad del JR Pass según las rutas de Shinkansen y trenes de aeropuerto agregados, con recomendaciones de Ikigai. |
 | **Hospedaje** | Hospedajes con fechas de entrada y salida, noches automáticas, ubicación de Google Maps y notas de check-in. |
 | **Gastos** | Gastos por día y por categoría. Sumatoria por categoría y presupuesto estimado total del viaje, en yenes. El cliente también puede registrar gastos. |
 

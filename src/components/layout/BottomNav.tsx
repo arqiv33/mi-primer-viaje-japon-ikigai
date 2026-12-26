@@ -2,13 +2,14 @@ import { BedDouble, CalendarDays, Languages, LucideIcon, TrainFront, User, Walle
 
 export type Pantalla = 'ficha' | 'plan' | 'traductor' | 'transporte' | 'hospedaje' | 'gastos';
 
+/** Orden de las pestañas: Ficha, ITI FULL, Hospedaje, JRPASS, Gastos, ことば. */
 const ITEMS: { id: Pantalla; label: string; Icono: LucideIcon }[] = [
   { id: 'ficha', label: 'Ficha', Icono: User },
-  { id: 'plan', label: 'Plan', Icono: CalendarDays },
-  { id: 'traductor', label: 'ことば', Icono: Languages },
-  { id: 'transporte', label: 'JR Pass', Icono: TrainFront },
+  { id: 'plan', label: 'ITI FULL', Icono: CalendarDays },
   { id: 'hospedaje', label: 'Hospedaje', Icono: BedDouble },
+  { id: 'transporte', label: 'JRPASS', Icono: TrainFront },
   { id: 'gastos', label: 'Gastos', Icono: Wallet },
+  { id: 'traductor', label: 'ことば', Icono: Languages },
 ];
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
   onCambiar: (p: Pantalla) => void;
 }
 
-/** Barra inferior en Azul Índigo. La pantalla activa usa la píldora blanca. */
+/** Barra inferior en rojo pastel. La pantalla activa usa la píldora blanca. */
 export function BottomNav({ actual, onCambiar }: Props) {
   return (
     <nav
@@ -34,7 +35,7 @@ export function BottomNav({ actual, onCambiar }: Props) {
                 aria-current={activo ? 'page' : undefined}
                 className={[
                   'flex w-full flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-semibold transition',
-                  activo ? 'bg-tarjeta text-indigo' : 'text-[#C7D0DC] hover:text-white',
+                  activo ? 'bg-tarjeta text-indigo' : 'text-[#F3E3E3] hover:text-white',
                 ].join(' ')}
               >
                 <Icono size={20} strokeWidth={1.8} aria-hidden="true" />

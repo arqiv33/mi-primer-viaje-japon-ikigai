@@ -25,12 +25,12 @@ export function nombreMedio(id: MedioTransporte): string {
 }
 
 const NOMBRES_TIPO: Record<TipoActividad, string> = {
-  interes: 'Punto de interés',
+  interes: 'Actividad general',
   transporte: 'Transporte',
   hospedaje: 'Hospedaje',
-  alimentacion: 'Alimentación',
-  reserva: 'Actividad con reserva',
-  importante: 'Importante',
+  alimentacion: 'Restaurante o comida',
+  reserva: 'Actividad bajo reserva',
+  importante: 'Actividad importante',
   libre: 'Nota libre',
 };
 

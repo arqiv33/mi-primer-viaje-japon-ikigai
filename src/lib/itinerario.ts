@@ -69,6 +69,7 @@ export function normalizarDatos(raw: unknown): DatosItinerario {
     ...vacia,
     ...fichaRaw,
     itinerarioLight: Array.isArray(fichaRaw.itinerarioLight) ? fichaRaw.itinerarioLight : [],
+    movimientos: Array.isArray(fichaRaw.movimientos) ? fichaRaw.movimientos : [],
     vuelo: {
       llegada: { ...vacia.vuelo.llegada, ...(fichaRaw.vuelo?.llegada ?? {}) },
       salida: { ...vacia.vuelo.salida, ...(fichaRaw.vuelo?.salida ?? {}) },

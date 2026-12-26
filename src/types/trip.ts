@@ -45,6 +45,8 @@ export interface Actividad {
   medio?: MedioTransporte;
   /** Solo en actividades de transporte: costo aproximado en yenes. */
   costoYen?: number;
+  /** Solo en actividades de transporte: si requiere reserva (azul pastel fuerte). */
+  conReserva?: boolean;
 }
 
 /** Un día del plan. */
@@ -61,6 +63,20 @@ export interface Plan {
   inicio: string;
   fin: string;
   dias: DiaViaje[];
+}
+
+/** Medios para cambiar de ciudad o hacer una excursión. */
+export type MedioCambio = 'shinkansen' | 'limited-express' | 'tren-local' | 'ferry' | 'vuelo-domestico';
+
+/** Cambio de ciudad o excursión, señalado en el calendario de la Ficha. */
+export interface MovimientoCiudad {
+  id: string;
+  tipo: 'cambio' | 'excursion';
+  /** Fecha ISO del día del movimiento. */
+  fecha: string;
+  /** Solo en excursiones: ciudad a la que se viaja y de la que se regresa. */
+  destino?: CiudadPrincipalId;
+  transporte: MedioCambio;
 }
 
 /** Una ciudad del itinerario ligero: noches generales en esa ciudad. */
@@ -105,6 +121,8 @@ export interface Ficha {
   ciudades: CiudadPrincipalId[];
   /** Organización de noches por ciudad. Organiza los días del plan. */
   itinerarioLight: TramoLight[];
+  /** Cambios de ciudad y excursiones señalados en el calendario. */
+  movimientos: MovimientoCiudad[];
   notas: string;
 }
 

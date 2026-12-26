@@ -16,7 +16,6 @@ import { SeccionVuelo } from './SeccionVuelo';
 import { MapaJapon } from './MapaJapon';
 import { RecomendacionesIkigai } from './RecomendacionesIkigai';
 import { ItinerarioLight } from './ItinerarioLight';
-import { nochesEntre } from '../../lib/hospedajes';
 
 interface Props {
   ficha: Ficha;
@@ -269,11 +268,7 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
         </Tarjeta>
 
         {/* ITINERARIO LIGHT */}
-        <ItinerarioLight
-          tramos={ficha.itinerarioLight}
-          nochesEstadia={nochesEntre(ficha.vuelo.llegada.fecha, ficha.vuelo.salida.fecha)}
-          onCambiar={(t) => set('itinerarioLight', t)}
-        />
+        <ItinerarioLight ficha={ficha} onCambiar={(cambios) => onCambiar({ ...ficha, ...cambios })} />
 
         {/* Mapa */}
         <Tarjeta className="space-y-4">

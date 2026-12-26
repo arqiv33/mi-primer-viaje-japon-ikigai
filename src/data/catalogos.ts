@@ -1,4 +1,4 @@
-import type { CategoriaGasto, CiudadPrincipalId, MedioTransporte, TipoActividad } from '../types/trip';
+import type { Actividad, CategoriaGasto, CiudadPrincipalId, MedioCambio, MedioTransporte, TipoActividad } from '../types/trip';
 
 /** Catálogos de la Ficha y del plan. Se pueden ampliar sin tocar las pantallas. */
 
@@ -195,27 +195,66 @@ export const MEDIOS_TRANSPORTE: readonly { id: MedioTransporte; nombre: string }
   { id: 'funicular', nombre: 'Funicular' },
 ];
 
+/** Abreviatura de cada ciudad para el calendario. */
+export const ABREVIATURA_CIUDAD: Record<CiudadPrincipalId, string> = {
+  tokio: 'TOK', kioto: 'KIO', osaka: 'OSA', kobe: 'KOB', himeji: 'HIM', hiroshima: 'HIR', miyajima: 'MIY',
+  fukuoka: 'FUK', sapporo: 'SAP', hakodate: 'HKD', nara: 'NAR', nikko: 'NIK', utsunomiya: 'UTS',
+  kamakura: 'KAM', hakone: 'HAK', kawaguchiko: 'KAW', fujiyoshida: 'FUJ', shirakawago: 'SHI',
+  takayama: 'TAK', kanazawa: 'KAN', nagoya: 'NAG', narita: 'NTA',
+};
+
+/** Medios para cambio de ciudad y para excursiones. */
+export const MEDIOS_CAMBIO: readonly { id: MedioCambio; nombre: string; corto: string; soloCambio?: boolean }[] = [
+  { id: 'shinkansen', nombre: 'Shinkansen', corto: 'SHK' },
+  { id: 'limited-express', nombre: 'Tren limited express', corto: 'LTD' },
+  { id: 'tren-local', nombre: 'Tren local', corto: 'LOC' },
+  { id: 'ferry', nombre: 'Ferry', corto: 'FER' },
+  { id: 'vuelo-domestico', nombre: 'Vuelo doméstico', corto: 'VUE', soloCambio: true },
+];
+
 /** Tipos de actividad que se eligen al agregar una actividad. */
 export const TIPOS_ACTIVIDAD: readonly { id: TipoActividad; nombre: string }[] = [
-  { id: 'interes', nombre: 'Punto de interés' },
+  { id: 'interes', nombre: 'Actividad general' },
   { id: 'transporte', nombre: 'Transporte' },
   { id: 'hospedaje', nombre: 'Hospedaje' },
-  { id: 'alimentacion', nombre: 'Alimentación' },
-  { id: 'reserva', nombre: 'Actividad con reserva' },
-  { id: 'importante', nombre: 'Importante' },
+  { id: 'alimentacion', nombre: 'Restaurante o comida' },
+  { id: 'reserva', nombre: 'Actividad bajo reserva' },
+  { id: 'importante', nombre: 'Actividad importante' },
   { id: 'libre', nombre: 'Escribir libremente' },
 ];
 
-/** Color de cada tipo de actividad. El fondo identifica el tipo a simple vista. */
+/**
+ * Colores del calendario. Rojo pastel: importante. Azul pastel: transporte.
+ * Azul pastel fuerte: transporte con reserva. Verde pastel: general.
+ * Verde pastel fuerte: bajo reserva. Naranja: restaurante o comida.
+ */
 export const COLOR_TIPO_ACTIVIDAD: Record<TipoActividad, { fondo: string; texto: string }> = {
   importante: { fondo: '#F4A3A3', texto: '#1C1E26' },
   transporte: { fondo: '#A9CCEB', texto: '#1C1E26' },
   hospedaje: { fondo: '#CDB8EB', texto: '#1C1E26' },
-  alimentacion: { fondo: '#F9C49A', texto: '#1C1E26' },
-  reserva: { fondo: '#2E8B4F', texto: '#FFFFFF' },
-  interes: { fondo: '#D7D2C8', texto: '#1C1E26' },
+  alimentacion: { fondo: '#F9B26B', texto: '#1C1E26' },
+  reserva: { fondo: '#3FA35B', texto: '#FFFFFF' },
+  interes: { fondo: '#BFE3C0', texto: '#1C1E26' },
   libre: { fondo: '#E2DDD3', texto: '#1C1E26' },
 };
+
+const COLOR_TRANSPORTE_RESERVA = { fondo: '#5B9BD5', texto: '#FFFFFF' };
+
+/** Color de una actividad según su tipo (y si el transporte tiene reserva). */
+export function colorActividad(a: Pick<Actividad, 'tipo' | 'conReserva'>): { fondo: string; texto: string } {
+  if (a.tipo === 'transporte' && a.conReserva) return COLOR_TRANSPORTE_RESERVA;
+  return COLOR_TIPO_ACTIVIDAD[a.tipo];
+}
+
+/** Leyenda del calendario: cada color con su nombre. */
+export const LEYENDA_ACTIVIDADES: readonly { nombre: string; color: { fondo: string; texto: string } }[] = [
+  { nombre: 'Actividad importante', color: COLOR_TIPO_ACTIVIDAD.importante },
+  { nombre: 'Transporte', color: COLOR_TIPO_ACTIVIDAD.transporte },
+  { nombre: 'Transporte con reserva', color: COLOR_TRANSPORTE_RESERVA },
+  { nombre: 'Actividad general', color: COLOR_TIPO_ACTIVIDAD.interes },
+  { nombre: 'Actividad bajo reserva', color: COLOR_TIPO_ACTIVIDAD.reserva },
+  { nombre: 'Restaurante o comida', color: COLOR_TIPO_ACTIVIDAD.alimentacion },
+];
 
 export function nombreCiudad(id: CiudadPrincipalId): string {
   return CIUDADES_PRINCIPALES.find((c) => c.id === id)?.nombre ?? id;
