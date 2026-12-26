@@ -1,7 +1,7 @@
 {
   "name": "mi-primer-viaje-japon-ikigai",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.9.0",
   "description": "Webapp de viaje a Japón: plan, traducción, transporte, alojamientos y gastos, pensada para usarse sin internet.",
   "type": "module",
   "scripts": {

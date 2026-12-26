@@ -1,7 +1,6 @@
-import { diasEjemplo, fichaEjemplo } from '../data/trip.example';
 import { CIUDADES_PRINCIPALES } from '../data/catalogos';
 import type { CategoriaGasto, DiaViaje, Ficha, Gasto, Hospedaje, Plan, RutaShinkansen } from '../types/trip';
-import { esActividad } from './actividades';
+import { esActividad, normalizarTipo } from './actividades';
 import { fichaVacia } from './ficha';
 import { sincronizarPlan } from './plan';
 
@@ -18,16 +17,9 @@ export interface DatosItinerario {
   hospedajes: Hospedaje[];
 }
 
-/** Itinerario de ejemplo para la vista previa sin código. */
+/** Vista previa sin código: empieza en blanco, igual que un itinerario nuevo. */
 export function itinerarioDemo(): DatosItinerario {
-  return {
-    ficha: fichaEjemplo,
-    plan: sincronizarPlan(fichaEjemplo, { inicio: '', fin: '', dias: diasEjemplo }),
-    hechas: [],
-    gastos: [],
-    jrpass: { rutas: [], recomendaciones: '' },
-    hospedajes: [],
-  };
+  return itinerarioVacio();
 }
 
 /** Itinerario nuevo, en blanco, para un cliente nuevo. */
@@ -76,6 +68,7 @@ export function normalizarDatos(raw: unknown): DatosItinerario {
   const ficha: Ficha = {
     ...vacia,
     ...fichaRaw,
+    itinerarioLight: Array.isArray(fichaRaw.itinerarioLight) ? fichaRaw.itinerarioLight : [],
     vuelo: {
       llegada: { ...vacia.vuelo.llegada, ...(fichaRaw.vuelo?.llegada ?? {}) },
       salida: { ...vacia.vuelo.salida, ...(fichaRaw.vuelo?.salida ?? {}) },
@@ -89,7 +82,7 @@ export function normalizarDatos(raw: unknown): DatosItinerario {
     const ciudadValida = CIUDADES_PRINCIPALES.some((c) => c.id === d.ciudad);
     // Formato anterior: "paradas" en lugar de "actividades".
     const actividades = Array.isArray(d.actividades)
-      ? d.actividades.filter(esActividad)
+      ? d.actividades.filter(esActividad).map((a) => ({ ...a, tipo: normalizarTipo(a.tipo) }))
       : Array.isArray(d.paradas)
         ? (d.paradas as Record<string, unknown>[]).map((p) => ({
             id: String(p.id ?? ''),
@@ -115,7 +108,16 @@ export function normalizarDatos(raw: unknown): DatosItinerario {
     hechas: Array.isArray(r.hechas) ? r.hechas.map(String) : [],
     gastos: Array.isArray(r.gastos) ? (r.gastos as unknown[]).filter(esGasto) : [],
     jrpass: {
-      rutas: Array.isArray(jr.rutas) ? (jr.rutas as RutaShinkansen[]) : [],
+      rutas: Array.isArray(jr.rutas)
+        ? (jr.rutas as Array<RutaShinkansen & { ajena?: boolean }>).map((r) => {
+            const esMonorail = r.linea.includes('Monorail');
+            return {
+              ...r,
+              linea: esMonorail ? 'Tokyo Monorail' : r.linea,
+              ajena: esMonorail ? false : typeof r.ajena === 'boolean' ? r.ajena : r.linea === 'Otra línea',
+            };
+          })
+        : [],
       recomendaciones: String(jr.recomendaciones ?? ''),
     },
     hospedajes: Array.isArray(r.hospedajes) ? (r.hospedajes as Hospedaje[]) : [],

@@ -129,7 +129,8 @@ export interface LineaJr {
   id: string;
   nombre: string;
   tramo: string;
-  grupo: 'shinkansen' | 'aeropuerto' | 'otra';
+  /** 'ajeno' y 'otra' no son de JR: no cuentan para el JR Pass. */
+  grupo: 'shinkansen' | 'aeropuerto' | 'ajeno' | 'otra';
   /** Costo de referencia en yenes. Es aproximado: confirmar en el sitio oficial de JR. */
   costoSugeridoYen?: number;
 }
@@ -166,6 +167,13 @@ export const LINEAS_JR: readonly LineaJr[] = [
     grupo: 'aeropuerto',
     costoSugeridoYen: 1070,
   },
+  {
+    id: 'tokyo-monorail',
+    nombre: 'Tokyo Monorail',
+    tramo: 'Aeropuerto de Haneda – Hamamatsucho',
+    grupo: 'aeropuerto',
+    costoSugeridoYen: 500,
+  },
   { id: 'otra', nombre: 'Otra línea', tramo: 'Escribe la ruta a mano', grupo: 'otra' },
 ];
 
@@ -192,9 +200,22 @@ export const TIPOS_ACTIVIDAD: readonly { id: TipoActividad; nombre: string }[] =
   { id: 'interes', nombre: 'Punto de interés' },
   { id: 'transporte', nombre: 'Transporte' },
   { id: 'hospedaje', nombre: 'Hospedaje' },
-  { id: 'camino', nombre: 'Camino a' },
+  { id: 'alimentacion', nombre: 'Alimentación' },
+  { id: 'reserva', nombre: 'Actividad con reserva' },
+  { id: 'importante', nombre: 'Importante' },
   { id: 'libre', nombre: 'Escribir libremente' },
 ];
+
+/** Color de cada tipo de actividad. El fondo identifica el tipo a simple vista. */
+export const COLOR_TIPO_ACTIVIDAD: Record<TipoActividad, { fondo: string; texto: string }> = {
+  importante: { fondo: '#F4A3A3', texto: '#1C1E26' },
+  transporte: { fondo: '#A9CCEB', texto: '#1C1E26' },
+  hospedaje: { fondo: '#CDB8EB', texto: '#1C1E26' },
+  alimentacion: { fondo: '#F9C49A', texto: '#1C1E26' },
+  reserva: { fondo: '#2E8B4F', texto: '#FFFFFF' },
+  interes: { fondo: '#D7D2C8', texto: '#1C1E26' },
+  libre: { fondo: '#E2DDD3', texto: '#1C1E26' },
+};
 
 export function nombreCiudad(id: CiudadPrincipalId): string {
   return CIUDADES_PRINCIPALES.find((c) => c.id === id)?.nombre ?? id;

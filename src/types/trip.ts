@@ -27,7 +27,7 @@ export type CiudadPrincipalId =
 export type TipoServicio = 'light' | 'full' | '';
 
 /** Tipos de actividad que se pueden agregar al día. */
-export type TipoActividad = 'interes' | 'hospedaje' | 'camino' | 'transporte' | 'libre';
+export type TipoActividad = 'interes' | 'transporte' | 'hospedaje' | 'alimentacion' | 'reserva' | 'importante' | 'libre';
 
 /** Medios de transporte disponibles en un trayecto. */
 export type MedioTransporte = 'metro' | 'tren' | 'tren-jr' | 'bus' | 'ferry' | 'teleferico' | 'funicular';
@@ -63,6 +63,16 @@ export interface Plan {
   dias: DiaViaje[];
 }
 
+/** Una ciudad del itinerario ligero: noches generales en esa ciudad. */
+export interface TramoLight {
+  id: string;
+  ciudad: CiudadPrincipalId;
+  /** Fecha ISO de llegada a la ciudad. */
+  entrada: string;
+  /** Fecha ISO de salida de la ciudad. */
+  salida: string;
+}
+
 /** Un tramo del itinerario de vuelo: llegada o salida. */
 export interface TramoVuelo {
   /** Fecha ISO AAAA-MM-DD, o cadena vacía. */
@@ -93,6 +103,8 @@ export interface Ficha {
   atracciones: string[];
   /** Ciudades elegidas como interés principal. */
   ciudades: CiudadPrincipalId[];
+  /** Organización de noches por ciudad. Organiza los días del plan. */
+  itinerarioLight: TramoLight[];
   notas: string;
 }
 
@@ -125,6 +137,8 @@ export interface RutaShinkansen {
   hasta: string;
   /** Costo estimado en yenes, capturado a mano. */
   costoYen: number;
+  /** true si no es de JR (por ejemplo, Tokyo Monorail u otra línea). No cuenta para el JR Pass. */
+  ajena: boolean;
 }
 
 /** Categorías de gasto que se registran en la pestaña Gastos. */

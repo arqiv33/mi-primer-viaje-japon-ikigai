@@ -1,4 +1,5 @@
 import { ciudadDeAeropuerto } from '../data/catalogos';
+import { ciudadDeLight } from './light';
 import type { CiudadPrincipalId, DiaViaje, Ficha, Plan } from '../types/trip';
 
 /** Duración máxima que admite el plan. */
@@ -64,9 +65,15 @@ export function sincronizarPlan(ficha: Ficha, previo: Plan): Plan {
   const ciudadSalida = ciudadDeAeropuerto(salida.aeropuerto);
   const porDefecto = ficha.ciudades[0] ?? ciudadLlegada ?? 'tokio';
 
+  // Los días que ya existían conservan la ciudad que se les puso a mano.
+  const existentes = new Set(previo.dias.map((d) => d.fecha));
   const dias = generarDias(llegada.fecha, salida.fecha, previo.dias, porDefecto).map((d, i, lista) => {
-    if (i === 0 && ciudadLlegada) return { ...d, ciudad: ciudadLlegada };
-    if (i === lista.length - 1 && ciudadSalida) return { ...d, ciudad: ciudadSalida };
+    const nuevo = !existentes.has(d.fecha);
+    if (nuevo && i === 0 && ciudadLlegada) return { ...d, ciudad: ciudadLlegada };
+    if (nuevo && i === lista.length - 1 && ciudadSalida) return { ...d, ciudad: ciudadSalida };
+    // El itinerario ligero manda sobre las ciudades de los días que cubre.
+    const ciudadLight = ciudadDeLight(d.fecha, ficha.itinerarioLight ?? []);
+    if (ciudadLight) return { ...d, ciudad: ciudadLight };
     return d;
   });
 

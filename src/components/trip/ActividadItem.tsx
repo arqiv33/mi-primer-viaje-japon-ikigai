@@ -1,42 +1,47 @@
-import { BedDouble, Check, Footprints, MapPin, StickyNote, Trash2, TrainFront } from 'lucide-react';
+import { AlertTriangle, BedDouble, Check, MapPin, StickyNote, Trash2, TrainFront, Utensils, CalendarCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import type { Actividad } from '../../types/trip';
+import type { Actividad, TipoActividad } from '../../types/trip';
 import { nombreMedio, nombreTipo } from '../../lib/actividades';
+import { COLOR_TIPO_ACTIVIDAD } from '../../data/catalogos';
 import { yenes } from '../../lib/format';
 
-const ICONOS: Record<Actividad['tipo'], LucideIcon> = {
-  interes: MapPin,
+const ICONOS: Record<TipoActividad, LucideIcon> = {
+  importante: AlertTriangle,
   transporte: TrainFront,
   hospedaje: BedDouble,
-  camino: Footprints,
+  alimentacion: Utensils,
+  reserva: CalendarCheck,
+  interes: MapPin,
   libre: StickyNote,
 };
 
 interface Props {
   actividad: Actividad;
-  color: string;
   hecha: boolean;
   onAlternar: () => void;
   onEliminar: () => void;
 }
 
-/** Una actividad del día: icono, tipo, hora, detalle y costo si es transporte. */
-export function ActividadItem({ actividad, color, hecha, onAlternar, onEliminar }: Props) {
+/** Una actividad del día. El color identifica su tipo. */
+export function ActividadItem({ actividad, hecha, onAlternar, onEliminar }: Props) {
   const Icono = ICONOS[actividad.tipo];
-  const etiqueta = nombreTipo(actividad.tipo);
+  const color = COLOR_TIPO_ACTIVIDAD[actividad.tipo];
 
   return (
     <li
       className={`tarjeta-sombra flex gap-3 rounded-2xl border border-borde bg-tarjeta p-4 transition ${hecha ? 'opacity-60' : ''}`}
-      style={{ borderLeft: `3px solid ${color}` }}
+      style={{ borderLeft: `6px solid ${color.fondo}` }}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-superficie text-indigo">
+      <span
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+        style={{ background: color.fondo, color: color.texto }}
+      >
         <Icono size={18} aria-hidden="true" />
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold uppercase tracking-wider text-tinta2">
-          {etiqueta}
+        <p className="text-xs font-bold uppercase tracking-wider" style={{ color: actividad.tipo === 'reserva' ? '#2E8B4F' : 'var(--tinta2)' }}>
+          {nombreTipo(actividad.tipo)}
           {actividad.hora ? ` · ${actividad.hora}` : ''}
         </p>
         <h3 className={`mt-0.5 text-base text-tinta ${hecha ? 'line-through' : ''}`}>{actividad.titulo}</h3>
@@ -47,17 +52,13 @@ export function ActividadItem({ actividad, color, hecha, onAlternar, onEliminar 
             {actividad.costoYen ? (
               <>
                 {' · '}
-                <span className="font-semibold text-indigo [font-variant-numeric:tabular-nums]">
-                  ≈ {yenes(actividad.costoYen)}
-                </span>{' '}
+                <span className="font-semibold text-indigo [font-variant-numeric:tabular-nums]">≈ {yenes(actividad.costoYen)}</span>
               </>
             ) : null}
           </p>
         )}
 
-        {actividad.nota && (
-          <p className="mt-2 rounded-lg bg-superficie px-3 py-2 text-sm text-tinta2">{actividad.nota}</p>
-        )}
+        {actividad.nota && <p className="mt-2 rounded-lg bg-superficie px-3 py-2 text-sm text-tinta2">{actividad.nota}</p>}
       </div>
 
       <div className="flex shrink-0 flex-col items-center gap-2">

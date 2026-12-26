@@ -1,7 +1,8 @@
 import { ISLAS, VIEW, proyectar } from '../data/mapaJapon';
+import { REGIONES } from '../data/regiones';
 
-/** Tamaño de cada píxel del mapa, en unidades del lienzo. */
-export const CELDA = 3;
+/** Tamaño de cada píxel, en unidades del lienzo. Más pequeño = más detalle. */
+export const CELDA = 2;
 const COLUMNAS = Math.round(VIEW.ancho / CELDA);
 const FILAS = Math.round(VIEW.alto / CELDA);
 
@@ -10,25 +11,37 @@ type Punto = [number, number];
 /** Contornos de las islas ya proyectados al lienzo. */
 const CONTORNOS: Punto[][] = Object.values(ISLAS).map((p) => p.map(([lon, lat]) => proyectar(lon, lat)));
 
+/** Puntos de referencia de las regiones, ya proyectados. */
+const ANCLAS: { idx: number; x: number; y: number }[] = REGIONES.flatMap((r, idx) =>
+  r.anclas.map(([lon, lat]) => {
+    const [x, y] = proyectar(lon, lat);
+    return { idx, x, y };
+  }),
+);
+
+/** Índice de la región más cercana a un punto del lienzo. */
+export function indiceRegionEn(x: number, y: number): number {
+  let mejor = 0;
+  let distancia = Infinity;
+  for (const a of ANCLAS) {
+    const d = (a.x - x) ** 2 + (a.y - y) ** 2;
+    if (d < distancia) {
+      distancia = d;
+      mejor = a.idx;
+    }
+  }
+  return mejor;
+}
+
 /** ¿El punto está dentro del polígono? (método del rayo). */
 function dentro(x: number, y: number, poly: Punto[]): boolean {
-  let dentroDe = false;
+  let estaDentro = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i];
     const [xj, yj] = poly[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentroDe = !dentroDe;
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) estaDentro = !estaDentro;
   }
-  return dentroDe;
-}
-
-/** Trazos de cada tipo de píxel, listos para usarse en un <path>. */
-export interface MapaPixeles {
-  mar: string;
-  ola: string;
-  espuma: string;
-  costa: string;
-  tierra: string;
-  sombra: string;
+  return estaDentro;
 }
 
 /** Un cuadrito de la cuadrícula en formato de trazo SVG. */
@@ -37,19 +50,44 @@ const cuadro = (c: number, r: number) => `M${c * CELDA} ${r * CELDA}h${CELDA}v${
 /** Patrón de olas: pequeños trazos en el mar. */
 const esOla = (r: number, c: number) => r % 3 === 1 && c % 6 < 2;
 
+/** Okinawa se dibuja en un recuadro aparte, fuera de escala (coordenadas de celda). */
+const OKINAWA: [number, number][] = [
+  [103, 137], [104, 137], [104, 138], [105, 138], [105, 139], [106, 139], [107, 140],
+  [112, 144], [113, 144], [112, 145], [100, 148], [101, 148],
+];
+
+/** Recuadro de Okinawa en unidades del lienzo (para detectar el toque). */
+export const CAJA_OKINAWA = { x: 200, y: 268, ancho: 62, alto: 34 };
+
+export interface TrazosRegion {
+  id: string;
+  interior: string;
+  costa: string;
+}
+
+export interface MapaPixeles {
+  mar: string;
+  ola: string;
+  espuma: string;
+  bordes: string;
+  regiones: TrazosRegion[];
+  okinawa: string;
+}
+
 function construir(): MapaPixeles {
-  const tierra: boolean[][] = [];
+  // Qué región ocupa cada celda de tierra (-1 si es mar).
+  const region: number[][] = [];
   for (let r = 0; r < FILAS; r++) {
-    const fila: boolean[] = [];
+    const fila: number[] = [];
     for (let c = 0; c < COLUMNAS; c++) {
       const x = c * CELDA + CELDA / 2;
       const y = r * CELDA + CELDA / 2;
-      fila.push(CONTORNOS.some((poly) => dentro(x, y, poly)));
+      fila.push(CONTORNOS.some((poly) => dentro(x, y, poly)) ? indiceRegionEn(x, y) : -1);
     }
-    tierra.push(fila);
+    region.push(fila);
   }
 
-  const esTierra = (r: number, c: number) => r >= 0 && r < FILAS && c >= 0 && c < COLUMNAS && tierra[r][c];
+  const esTierra = (r: number, c: number) => r >= 0 && r < FILAS && c >= 0 && c < COLUMNAS && region[r][c] >= 0;
   const vecinos = (r: number, c: number): [number, number][] => [
     [r - 1, c],
     [r + 1, c],
@@ -60,17 +98,20 @@ function construir(): MapaPixeles {
   let mar = '';
   let ola = '';
   let espuma = '';
-  let costa = '';
-  let tierraTrazo = '';
-  let sombra = '';
+  let bordes = '';
+  const costa: string[] = REGIONES.map(() => '');
+  const interior: string[] = REGIONES.map(() => '');
 
   for (let r = 0; r < FILAS; r++) {
     for (let c = 0; c < COLUMNAS; c++) {
-      if (tierra[r][c]) {
-        const enCosta = vecinos(r, c).some(([rr, cc]) => !esTierra(rr, cc));
-        if (enCosta) costa += cuadro(c, r);
-        else if ((r * 3 + c * 5) % 7 === 0) sombra += cuadro(c, r);
-        else tierraTrazo += cuadro(c, r);
+      const idx = region[r][c];
+      if (idx >= 0) {
+        const vec = vecinos(r, c);
+        const enCosta = vec.some(([rr, cc]) => !esTierra(rr, cc));
+        const enBorde = vec.some(([rr, cc]) => esTierra(rr, cc) && region[rr][cc] !== idx);
+        if (enCosta) costa[idx] += cuadro(c, r);
+        else if (enBorde) bordes += cuadro(c, r);
+        else interior[idx] += cuadro(c, r);
       } else {
         const enEspuma = vecinos(r, c).some(([rr, cc]) => esTierra(rr, cc));
         if (enEspuma) espuma += cuadro(c, r);
@@ -80,7 +121,16 @@ function construir(): MapaPixeles {
     }
   }
 
-  return { mar, ola, espuma, costa, tierra: tierraTrazo, sombra };
+  const okinawa = OKINAWA.map(([c, r]) => cuadro(c, r)).join('');
+
+  return {
+    mar,
+    ola,
+    espuma,
+    bordes,
+    regiones: REGIONES.map((r, i) => ({ id: r.id, interior: interior[i], costa: costa[i] })),
+    okinawa,
+  };
 }
 
 let cache: MapaPixeles | null = null;

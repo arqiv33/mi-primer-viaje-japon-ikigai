@@ -15,6 +15,8 @@ import { campo, Chip, Interruptor, Stepper } from './controles';
 import { SeccionVuelo } from './SeccionVuelo';
 import { MapaJapon } from './MapaJapon';
 import { RecomendacionesIkigai } from './RecomendacionesIkigai';
+import { ItinerarioLight } from './ItinerarioLight';
+import { nochesEntre } from '../../lib/hospedajes';
 
 interface Props {
   ficha: Ficha;
@@ -266,6 +268,13 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
           </div>
         </Tarjeta>
 
+        {/* ITINERARIO LIGHT */}
+        <ItinerarioLight
+          tramos={ficha.itinerarioLight}
+          nochesEstadia={nochesEntre(ficha.vuelo.llegada.fecha, ficha.vuelo.salida.fecha)}
+          onCambiar={(t) => set('itinerarioLight', t)}
+        />
+
         {/* Mapa */}
         <Tarjeta className="space-y-4">
           <Etiqueta>Mapa del viaje</Etiqueta>
@@ -287,9 +296,6 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
           />
         </Tarjeta>
 
-        <p className="px-1 text-xs text-tinta2">
-          Datos de ejemplo. Reemplázalos con los de la persona viajera antes de usar la app.
-        </p>
       </div>
     </div>
   );

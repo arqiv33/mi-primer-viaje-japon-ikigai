@@ -17,6 +17,7 @@ export function fichaVacia(): Ficha {
     interesesGenerales: [],
     atracciones: [],
     ciudades: [],
+    itinerarioLight: [],
     notas: '',
   };
 }

@@ -15,9 +15,11 @@ interface Props {
 
 const ETIQUETA_TITULO: Record<TipoActividad, string> = {
   interes: 'Nombre del punto de interés',
+  transporte: 'Trayecto',
   hospedaje: 'Nombre del hospedaje',
-  camino: 'Destino',
-  transporte: 'Trayecto (ej. Shinjuku → Asakusa)',
+  alimentacion: 'Nombre del lugar',
+  reserva: 'Actividad con reserva',
+  importante: 'Describe la actividad importante',
   libre: 'Escribe libremente',
 };
 

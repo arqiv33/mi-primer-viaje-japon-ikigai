@@ -28,9 +28,18 @@ const NOMBRES_TIPO: Record<TipoActividad, string> = {
   interes: 'Punto de interés',
   transporte: 'Transporte',
   hospedaje: 'Hospedaje',
-  camino: 'Camino a',
+  alimentacion: 'Alimentación',
+  reserva: 'Actividad con reserva',
+  importante: 'Importante',
   libre: 'Nota libre',
 };
+
+/** Convierte un tipo guardado con una versión anterior al tipo actual. */
+export function normalizarTipo(tipo: unknown): TipoActividad {
+  if (tipo === 'camino') return 'interes';
+  const validos: TipoActividad[] = ['interes', 'transporte', 'hospedaje', 'alimentacion', 'reserva', 'importante', 'libre'];
+  return validos.includes(tipo as TipoActividad) ? (tipo as TipoActividad) : 'libre';
+}
 
 export function nombreTipo(tipo: TipoActividad): string {
   return NOMBRES_TIPO[tipo];

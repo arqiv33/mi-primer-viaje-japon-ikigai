@@ -4,7 +4,7 @@ import { PageHeader, Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import { Button } from '../../components/ui/Button';
 import { LINEAS_JR } from '../../data/catalogos';
 import { campo } from '../ficha/controles';
-import { evaluarPases, sumarRutas } from '../../lib/jrpass';
+import { evaluarPases, sumarRutasAjenas, sumarRutasJr } from '../../lib/jrpass';
 import { yenes } from '../../lib/format';
 import type { RutaShinkansen } from '../../types/trip';
 
@@ -20,7 +20,7 @@ interface Props {
 
 const soloNumeros = (v: string) => v.replace(/[^\d]/g, '');
 
-/** Viabilidad del JR Pass: se suman las rutas de Shinkansen y se compara con cada pase. */
+/** Pestaña JR Pass: rutas de JR para la viabilidad, y transporte ajeno a JR aparte. */
 export function JrPassScreen({
   rutas,
   recomendaciones,
@@ -35,11 +35,16 @@ export function JrPassScreen({
   const [costo, setCosto] = useState('');
   const [error, setError] = useState('');
 
-  const total = sumarRutas(rutas);
-  const pases = evaluarPases(total);
+  const rutasJr = rutas.filter((r) => !r.ajena);
+  const rutasAjenas = rutas.filter((r) => r.ajena);
+  const totalJr = sumarRutasJr(rutas);
+  const totalAjeno = sumarRutasAjenas(rutas);
+  const pases = evaluarPases(totalJr);
   const recomendado = pases.find((p) => p.viable);
+  const lineaElegida = LINEAS_JR.find((l) => l.id === lineaId);
+  const esAjena = lineaElegida?.grupo === 'otra' || lineaElegida?.grupo === 'ajeno';
 
-  /** Al elegir una línea de aeropuerto se sugiere su costo; el campo sigue siendo editable. */
+  /** Al elegir una línea con costo de referencia se sugiere ese costo; sigue siendo editable. */
   function elegirLinea(id: string) {
     setLineaId(id);
     const linea = LINEAS_JR.find((l) => l.id === id);
@@ -47,7 +52,6 @@ export function JrPassScreen({
   }
 
   function agregar() {
-    const linea = LINEAS_JR.find((l) => l.id === lineaId);
     if (!desde.trim() || !hasta.trim()) {
       setError('Escribe el origen y el destino.');
       return;
@@ -58,15 +62,44 @@ export function JrPassScreen({
       return;
     }
     onAgregar({
-      linea: linea?.id === 'otra' ? 'Otra línea' : (linea?.nombre ?? 'Ruta JR'),
+      linea: lineaElegida?.id === 'otra' ? 'Otra línea' : (lineaElegida?.nombre ?? 'Ruta'),
       desde: desde.trim(),
       hasta: hasta.trim(),
       costoYen,
+      ajena: Boolean(esAjena),
     });
     setDesde('');
     setHasta('');
     setCosto('');
     setError('');
+  }
+
+  function Lista({ items }: { items: RutaShinkansen[] }) {
+    return (
+      <ul className="divide-y divide-borde">
+        {items.map((r) => (
+          <li key={r.id} className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-tinta">{r.linea}</p>
+              <p className="text-sm text-tinta2">
+                {r.desde} → {r.hasta}
+              </p>
+            </div>
+            <span className="flex items-center gap-3">
+              <span className="text-sm font-semibold text-indigo [font-variant-numeric:tabular-nums]">{yenes(r.costoYen)}</span>
+              <button
+                type="button"
+                onClick={() => onEliminar(r.id)}
+                aria-label={`Eliminar ${r.desde} a ${r.hasta}`}
+                className="solo-editor text-tinta2 hover:text-acento"
+              >
+                <Trash2 size={16} aria-hidden="true" />
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
   }
 
   return (
@@ -86,7 +119,7 @@ export function JrPassScreen({
             es al instante y para su intercambio se presenta dicho voucher digital en las oficinas JR.
           </p>
 
-          <div className="rounded-xl border border-indigo/30 bg-superficie p-4 space-y-2">
+          <div className="space-y-2 rounded-xl border border-indigo/30 bg-superficie p-4">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo">Solo hay una página oficial</p>
             <a
               href="https://japanrailpass.net/en/"
@@ -108,18 +141,18 @@ export function JrPassScreen({
             </ul>
           </div>
 
-          <div className="rounded-xl border border-ok/40 bg-superficie p-4 space-y-2">
+          <div className="space-y-2 rounded-xl border border-ok/40 bg-superficie p-4">
             <p className="text-sm font-bold text-tinta">⭐ PLUS</p>
             <p className="text-sm text-tinta">
               Al adquirir el pase, puedes usar todas las líneas JR de todo Japón: trenes locales, Rapid y Limited Express.
             </p>
             <p className="text-sm text-tinta">
-              Entre las líneas más populares están la línea JR Yamanote de Tokio (la línea circular que cruza las zonas más
-              turísticas) y la línea JR Osaka Loop Line.
+              Entre las líneas más populares están la JR Yamanote de Tokio (la línea circular que cruza las zonas más
+              turísticas) y la JR Osaka Loop Line.
             </p>
           </div>
 
-          <div className="rounded-xl border border-acento/40 bg-superficie p-4 space-y-2">
+          <div className="space-y-2 rounded-xl border border-acento/40 bg-superficie p-4">
             <p className="text-sm font-bold text-acento">⚠️ Guarda bien tu pase</p>
             <p className="text-sm text-tinta">
               Si lo pierdes, no se hace reimpresión ni se permite la compra de un nuevo pase asociado al mismo pasaporte.
@@ -127,40 +160,46 @@ export function JrPassScreen({
           </div>
         </Tarjeta>
 
-        {/* Rutas de Shinkansen */}
+        {/* Rutas de Shinkansen - Limited Express */}
         <Tarjeta className="space-y-4">
-          <Etiqueta derecha={`${rutas.length} ${rutas.length === 1 ? 'ruta' : 'rutas'}`}>Rutas de Shinkansen</Etiqueta>
+          <Etiqueta derecha={`${rutasJr.length} ${rutasJr.length === 1 ? 'ruta' : 'rutas'}`}>
+            Rutas de Shinkansen - Limited Express
+          </Etiqueta>
 
           <div className="solo-editor space-y-3">
             <label className="block space-y-1.5">
-              <span className="text-sm font-semibold text-tinta">Ruta de Shinkansen</span>
+              <span className="text-sm font-semibold text-tinta">Ruta</span>
               <select className={campo} value={lineaId} onChange={(e) => elegirLinea(e.target.value)}>
-                <optgroup label="Shinkansen">
+                <optgroup label="JR · Shinkansen">
                   {LINEAS_JR.filter((l) => l.grupo === 'shinkansen').map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.nombre} · {l.tramo}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Trenes de aeropuerto">
+                <optgroup label="JR · Limited Express y Rapid de aeropuerto">
                   {LINEAS_JR.filter((l) => l.grupo === 'aeropuerto').map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.nombre} · {l.tramo}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Otra">
-                  {LINEAS_JR.filter((l) => l.grupo === 'otra').map((l) => (
+                <optgroup label="No es JR (no cuenta para el JR Pass)">
+                  {LINEAS_JR.filter((l) => l.grupo === 'ajeno' || l.grupo === 'otra').map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.nombre}
                     </option>
                   ))}
                 </optgroup>
               </select>
-              {LINEAS_JR.find((l) => l.id === lineaId)?.costoSugeridoYen && (
+              {esAjena && (
+                <span className="text-xs font-semibold text-acento">
+                  Esta ruta no es de JR: se suma aparte en Transporte ajeno a JR y no cuenta para el pase.
+                </span>
+              )}
+              {!esAjena && lineaElegida?.costoSugeridoYen && (
                 <span className="text-xs text-tinta2">
-                  Costo de referencia: {yenes(LINEAS_JR.find((l) => l.id === lineaId)?.costoSugeridoYen ?? 0)} (aproximado). Puedes
-                  cambiarlo.
+                  Costo de referencia: {yenes(lineaElegida.costoSugeridoYen)} (aproximado). Puedes cambiarlo.
                 </span>
               )}
             </label>
@@ -193,40 +232,29 @@ export function JrPassScreen({
             </Button>
           </div>
 
-          {rutas.length === 0 ? (
+          {rutasJr.length === 0 ? (
             <p className="rounded-xl border border-dashed border-borde p-4 text-sm text-tinta2">
-              Aún no hay rutas. Agrega los trayectos en Shinkansen que planeas tomar.
+              Aún no hay rutas de JR. Agrega los trayectos que planeas tomar.
             </p>
           ) : (
-            <ul className="divide-y divide-borde">
-              {rutas.map((r) => (
-                <li key={r.id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-tinta">{r.linea}</p>
-                    <p className="text-sm text-tinta2">
-                      {r.desde} → {r.hasta}
-                    </p>
-                  </div>
-                  <span className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-indigo [font-variant-numeric:tabular-nums]">{yenes(r.costoYen)}</span>
-                    <button
-                      type="button"
-                      onClick={() => onEliminar(r.id)}
-                      aria-label={`Eliminar ${r.desde} a ${r.hasta}`}
-                      className="solo-editor text-tinta2 hover:text-acento"
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Lista items={rutasJr} />
           )}
 
           <div className="flex items-center justify-between rounded-xl bg-superficie px-4 py-3">
-            <span className="text-sm font-semibold text-tinta">Total de rutas</span>
-            <span className="text-lg font-bold text-indigo [font-variant-numeric:tabular-nums]">{yenes(total)}</span>
+            <span className="text-sm font-semibold text-tinta">Total de rutas JR</span>
+            <span className="text-lg font-bold text-indigo [font-variant-numeric:tabular-nums]">{yenes(totalJr)}</span>
           </div>
+        </Tarjeta>
+
+        {/* Transporte ajeno a JR: aparte, no cuenta para el pase */}
+        <Tarjeta className="space-y-4">
+          <Etiqueta derecha={yenes(totalAjeno)}>TRANSPORTE AJENO A JR</Etiqueta>
+          {rutasAjenas.length === 0 ? (
+            <p className="text-sm text-tinta2">Sin transporte ajeno a JR. No cuenta para el JR Pass.</p>
+          ) : (
+            <Lista items={rutasAjenas} />
+          )}
+          <p className="text-xs text-tinta2">Estos trayectos no cuentan para la viabilidad del JR Pass.</p>
         </Tarjeta>
 
         {/* Viabilidad */}
@@ -235,7 +263,7 @@ export function JrPassScreen({
 
           <ul className="space-y-3">
             {pases.map((p) => (
-              <li key={p.dias} className="rounded-xl border border-borde bg-tarjeta p-4 space-y-2">
+              <li key={p.dias} className="space-y-2 rounded-xl border border-borde bg-tarjeta p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="text-base font-bold text-indigo">JR Pass {p.dias} días</p>
@@ -251,7 +279,7 @@ export function JrPassScreen({
                 <p className="text-sm text-tinta2">
                   {p.viable
                     ? `Ahorras ${yenes(p.ahorroYen)} frente a pagar cada trayecto.`
-                    : `Te faltan ${yenes(p.faltanteYen)} en trayectos para que valga la pena.`}
+                    : `Te faltan ${yenes(p.faltanteYen)} en trayectos JR para que valga la pena.`}
                 </p>
                 {p.viable && p.dias > diasEstadia && diasEstadia > 0 && (
                   <p className="text-xs font-semibold text-acento">
@@ -265,7 +293,7 @@ export function JrPassScreen({
           <p className="rounded-xl bg-superficie px-4 py-3 text-sm text-tinta">
             {recomendado
               ? `Pase más económico viable: JR Pass ${recomendado.dias} días.`
-              : 'Con las rutas actuales, ningún pase es viable.'}
+              : 'Con las rutas JR actuales, ningún pase es viable.'}
           </p>
         </Tarjeta>
 

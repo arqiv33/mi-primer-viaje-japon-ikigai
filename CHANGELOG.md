@@ -1,5 +1,17 @@
 # Registro de cambios
 
+## 0.9.0 · Mapa por regiones, ITINERARIO LIGHT y tipos de actividad
+
+- Ficha: ITINERARIO LIGHT, con ciudad, entrada y salida por parada. Organiza automáticamente la ciudad de cada día del plan.
+- Ficha: mapa de Japón en pixel art, con más detalle y dividido en las ocho regiones. Al tocar una región aparecen su nombre y sus prefecturas; al tocar una ciudad, su nombre.
+- Ficha: recomendación sobre el uso personal de tickets, JR Pass, IC Card y abonos.
+- Plan: tipos de actividad Importante, Alimentación y Actividad con reserva. Se quitó Camino a.
+- Plan: cada tipo de actividad tiene su color: Importante rojo pastel, Transporte azul pastel, Hospedaje morado pastel, Alimentación naranja pastel y Actividad con reserva verde fuerte.
+- Plan: la ciudad de cada día es editable.
+- JR Pass: Tokyo Monorail incluido en las rutas de JR.
+- Diseño: el azul de encabezados, barras y botones cambia a rojo pastel.
+- Se eliminaron los datos de ejemplo de la aplicación.
+
 ## 0.7.0 · Gastos por día y categoría, ことば por situación
 
 - Gastos: se registran por día (tomado del plan) y por categoría: Transporte, Tours, Museos y atracciones, Alimentación, Souvenirs y Servicios. Todo en yenes.

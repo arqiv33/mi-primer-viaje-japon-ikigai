@@ -111,7 +111,6 @@ export function DetalleDia({
             <select
               className={campo}
               value={dia.ciudad}
-              disabled={esPrimero || esUltimo}
               onChange={(e) => onActualizar({ ciudad: e.target.value as CiudadPrincipalId })}
             >
               {opciones.map((id) => (
@@ -120,11 +119,6 @@ export function DetalleDia({
                 </option>
               ))}
             </select>
-            {(esPrimero || esUltimo) && (
-              <span className="text-xs text-tinta2">
-                Definida por el aeropuerto de {esPrimero ? 'llegada' : 'salida'} de la Ficha.
-              </span>
-            )}
           </label>
 
           <label className="block space-y-1.5">
@@ -192,7 +186,6 @@ export function DetalleDia({
               <ActividadItem
                 key={a.id}
                 actividad={a}
-                color={color}
                 hecha={hechas.has(a.id)}
                 onAlternar={() => onAlternar(a.id)}
                 onEliminar={() => onEliminar(a.id)}
