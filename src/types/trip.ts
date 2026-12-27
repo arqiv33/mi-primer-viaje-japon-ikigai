@@ -30,7 +30,14 @@ export type TipoServicio = 'light' | 'full' | '';
 export type TipoActividad = 'interes' | 'transporte' | 'hospedaje' | 'alimentacion' | 'reserva' | 'importante' | 'libre';
 
 /** Medios de transporte disponibles en un trayecto. */
-export type MedioTransporte = 'metro' | 'tren' | 'tren-jr' | 'bus' | 'ferry' | 'teleferico' | 'funicular';
+export type MedioTransporte = 'metro' | 'tren-jr' | 'shinkansen' | 'tren-privado' | 'bus' | 'ferry' | 'teleferico' | 'funicular';
+
+/** Estación elegida del catálogo, o escrita a mano (sin lineaId ni clave). */
+export interface EstacionElegida {
+  lineaId: string;
+  clave: string;
+  nombre: string;
+}
 
 /** Una actividad dentro de un día del plan. */
 export interface Actividad {
@@ -47,6 +54,11 @@ export interface Actividad {
   costoYen?: number;
   /** Solo en actividades de transporte: si requiere reserva (azul pastel fuerte). */
   conReserva?: boolean;
+  /** Solo en transporte: línea elegida del catálogo (id de línea). */
+  lineaId?: string;
+  /** Solo en transporte: estación de salida y de destino. */
+  salida?: EstacionElegida;
+  destino?: EstacionElegida;
 }
 
 /** Un día del plan. */

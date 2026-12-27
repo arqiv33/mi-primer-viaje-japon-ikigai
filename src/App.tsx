@@ -181,6 +181,18 @@ export default function App() {
     }));
   }
 
+  function editarActividad(indice: number, id: string, cambios: Omit<Actividad, 'id'>) {
+    setDatos((d) => ({
+      ...d,
+      plan: {
+        ...d.plan,
+        dias: d.plan.dias.map((dia, i) =>
+          i === indice ? { ...dia, actividades: dia.actividades.map((a) => (a.id === id ? { ...cambios, id } : a)) } : dia,
+        ),
+      },
+    }));
+  }
+
   function alternarActividad(id: string) {
     setDatos((d) => ({
       ...d,
@@ -277,6 +289,7 @@ export default function App() {
           onActualizarDia={actualizarDia}
           onAgregarActividad={agregarActividad}
           onEliminarActividad={eliminarActividad}
+          onEditarActividad={editarActividad}
           onAlternarActividad={alternarActividad}
         />
       )}

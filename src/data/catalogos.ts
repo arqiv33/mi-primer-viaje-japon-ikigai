@@ -137,15 +137,6 @@ export interface LineaJr {
 
 /** Líneas de JR que se eligen en la pestaña JR Pass. */
 export const LINEAS_JR: readonly LineaJr[] = [
-  { id: 'tokaido', nombre: 'JR Tokaido Shinkansen', tramo: 'Tokio – Shin-Osaka', grupo: 'shinkansen' },
-  { id: 'sanyo', nombre: 'JR Sanyo Shinkansen', tramo: 'Shin-Osaka – Hakata', grupo: 'shinkansen' },
-  { id: 'kyushu', nombre: 'JR Kyushu Shinkansen', tramo: 'Hakata – Kagoshima-Chuo', grupo: 'shinkansen' },
-  { id: 'tohoku', nombre: 'JR Tohoku Shinkansen', tramo: 'Tokio – Shin-Aomori', grupo: 'shinkansen' },
-  { id: 'hokkaido', nombre: 'JR Hokkaido Shinkansen', tramo: 'Shin-Aomori – Shin-Hakodate-Hokuto', grupo: 'shinkansen' },
-  { id: 'joetsu', nombre: 'JR Joetsu Shinkansen', tramo: 'Tokio – Niigata', grupo: 'shinkansen' },
-  { id: 'hokuriku', nombre: 'JR Hokuriku Shinkansen', tramo: 'Tokio – Tsuruga', grupo: 'shinkansen' },
-  { id: 'yamagata', nombre: 'JR Yamagata Shinkansen', tramo: 'Fukushima – Shinjo', grupo: 'shinkansen' },
-  { id: 'akita', nombre: 'JR Akita Shinkansen', tramo: 'Morioka – Akita', grupo: 'shinkansen' },
   {
     id: 'narita-express',
     nombre: 'JR Narita Express (N’EX)',
@@ -187,8 +178,9 @@ export const PASES_JR: readonly { dias: number; precioYen: number }[] = [
 /** Opciones de transporte para una actividad de tipo transporte. */
 export const MEDIOS_TRANSPORTE: readonly { id: MedioTransporte; nombre: string }[] = [
   { id: 'metro', nombre: 'Metro' },
-  { id: 'tren', nombre: 'Tren' },
   { id: 'tren-jr', nombre: 'Tren JR' },
+  { id: 'shinkansen', nombre: 'Shinkansen' },
+  { id: 'tren-privado', nombre: 'Tren privado' },
   { id: 'bus', nombre: 'Bus' },
   { id: 'ferry', nombre: 'Ferry' },
   { id: 'teleferico', nombre: 'Teleférico' },

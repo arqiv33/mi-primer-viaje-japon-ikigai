@@ -1,5 +1,19 @@
 # Registro de cambios
 
+## 1.2.0 · Shinkansen y estaciones en el formulario de transporte
+
+- Transporte: se agrega el medio Shinkansen. Sus rutas y estaciones vienen de los catálogos de todas las ciudades.
+- Transporte: para Metro, Tren JR y Tren privado, al elegir la línea aparecen la estación de salida y la de destino, con clave y nombre del catálogo.
+- Transporte: en ciudades sin catálogo para un medio, aparece un aviso y las estaciones se escriben a mano.
+
+## 1.1.0 · Catálogo de líneas y estaciones, edición de actividades
+
+- Catálogo maestro de Tokio, Osaka, Kioto, Nagoya e Hiroshima: 1,239 estaciones y sus líneas, con las claves y los colores oficiales del Excel.
+- ITI FULL: el calendario muestra solo el título de cada día.
+- Actividades: se pueden editar en cualquier momento, sin volver a crearlas.
+- Transporte: medios Metro, Tren JR y Tren privado. Al elegir uno, aparece la línea del catálogo y, debajo, la estación de salida y la estación de destino, cada una en su propio cuadro.
+- JRPASS: las rutas de Shinkansen y de trenes JR se eligen del catálogo, con estación de salida y de destino.
+
 ## 1.0.0 · Calendario, excursiones y ITINERARIO FULL
 
 - Ficha: calendario del viaje dentro de ITINERARIO LIGHT. Muestra la ciudad de cada día (TOK, OSA…), el día de estancia en negritas y la fecha del mes. Cambios de ciudad como TOK>OSA y excursiones como OSA-HIR.

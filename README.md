@@ -27,6 +27,10 @@ npm run build
 npm run preview
 ```
 
+## Catálogo de transporte
+
+Las líneas y estaciones de Tokio, Osaka, Kioto, Nagoya e Hiroshima están en `src/data/catalogo-transporte.ts`. Se generaron desde los archivos `CATALOGO_MAESTRO_LINEAS_Y_ESTACIONES_*.xlsx`. Para actualizarlo, vuelve a generar ese archivo con los nuevos Excel.
+
 ## Pantallas
 
 | Pantalla | Qué hace |

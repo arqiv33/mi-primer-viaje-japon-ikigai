@@ -23,6 +23,7 @@ interface Props {
   onActualizar: (cambio: { ciudad?: CiudadPrincipalId; titulo?: string }) => void;
   onAgregar: (actividad: Omit<Actividad, 'id'>) => void;
   onEliminar: (id: string) => void;
+  onEditar: (id: string, a: Omit<Actividad, 'id'>) => void;
   onAlternar: (id: string) => void;
 }
 
@@ -60,6 +61,7 @@ export function DetalleDia({
   onActualizar,
   onAgregar,
   onEliminar,
+  onEditar,
   onAlternar,
 }: Props) {
   const dia = plan.dias[indice];
@@ -70,6 +72,7 @@ export function DetalleDia({
   const costo = costoTransporteDelDia(dia);
   const totalHechas = dia.actividades.filter((a) => hechas.has(a.id)).length;
   const [agregando, setAgregando] = useState(false);
+  const [editando, setEditando] = useState<Actividad | null>(null);
 
   const llegada = ficha.vuelo.llegada;
   const salida = ficha.vuelo.salida;
@@ -148,21 +151,28 @@ export function DetalleDia({
             variante="indigo"
             className="solo-editor"
             icono={<Plus size={18} />}
-            onClick={() => setAgregando((v) => !v)}
+            onClick={() => { setEditando(null); setAgregando((v) => !v); }}
           >
             {agregando ? 'CERRAR' : 'AÑADIR ACTIVIDAD'}
           </Button>
 
           {agregando && (
             <AgregarActividad
+              key={editando?.id ?? 'nueva'}
               dia={dia}
               ficha={ficha}
               hospedajes={hospedajes}
+              inicial={editando ?? undefined}
               onGuardar={(a) => {
-                onAgregar(a);
+                if (editando) onEditar(editando.id, a);
+                else onAgregar(a);
                 setAgregando(false);
+                setEditando(null);
               }}
-              onCancelar={() => setAgregando(false)}
+              onCancelar={() => {
+                setAgregando(false);
+                setEditando(null);
+              }}
             />
           )}
 
@@ -189,6 +199,10 @@ export function DetalleDia({
                 hecha={hechas.has(a.id)}
                 onAlternar={() => onAlternar(a.id)}
                 onEliminar={() => onEliminar(a.id)}
+                onEditar={() => {
+                  setEditando(a);
+                  setAgregando(true);
+                }}
               />
             ))}
 

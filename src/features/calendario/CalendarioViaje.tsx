@@ -1,27 +1,20 @@
 import { agruparPorMes, DIAS_SEMANA, diaDelMes, type DiaCalendario } from '../../lib/calendario';
-import { colorActividad, MEDIOS_CAMBIO } from '../../data/catalogos';
-import type { Actividad } from '../../types/trip';
+import { MEDIOS_CAMBIO } from '../../data/catalogos';
 
 interface Props {
   dias: DiaCalendario[];
-  /** Actividades por fecha (ITI FULL). En la Ficha no se usa. */
-  actividadesPorFecha?: Record<string, Actividad[]>;
+  /** Título de cada día (ITI FULL). Solo se muestra el título, sin actividades. */
+  titulosPorFecha?: Record<string, string>;
   seleccionado?: string | null;
   onElegir?: (fecha: string) => void;
   /** Versión pequeña para la Ficha: solo ciudades y días. */
   compacto?: boolean;
 }
 
-const MAX_CHIPS = 3;
-
-/** Calendario del viaje: abreviatura de ciudad, día de estancia y fecha del mes. */
-export function CalendarioViaje({ dias, actividadesPorFecha, seleccionado, onElegir, compacto = false }: Props) {
+/** Calendario del viaje: abreviatura de ciudad, día de estancia y, en el ITI FULL, el título del día. */
+export function CalendarioViaje({ dias, titulosPorFecha, seleccionado, onElegir, compacto = false }: Props) {
   if (dias.length === 0) {
-    return (
-      <p className="rounded-xl border border-dashed border-borde p-4 text-sm text-tinta2">
-        Define la llegada y la salida para ver el calendario.
-      </p>
-    );
+    return <p className="rounded-xl border border-dashed border-borde p-4 text-sm text-tinta2">Define la llegada y la salida para ver el calendario.</p>;
   }
 
   const meses = agruparPorMes(dias);
@@ -48,7 +41,7 @@ export function CalendarioViaje({ dias, actividadesPorFecha, seleccionado, onEle
                   onClick={() => onElegir?.(dia.fecha)}
                   aria-pressed={seleccionado === dia.fecha}
                   aria-label={`Día ${dia.numero}, ${dia.etiqueta}`}
-                  className={`flex min-w-0 flex-col gap-0.5 bg-tarjeta p-1 text-left transition hover:brightness-95 ${compacto ? 'min-h-[64px]' : 'min-h-[104px]'}`}
+                  className={`flex min-w-0 flex-col gap-0.5 bg-tarjeta p-1 text-left transition hover:brightness-95 ${compacto ? 'min-h-[64px]' : 'min-h-[96px]'}`}
                   style={seleccionado === dia.fecha ? { boxShadow: 'inset 0 0 0 2px var(--indigo)' } : undefined}
                 >
                   <span className="whitespace-nowrap text-[8px] font-bold leading-tight text-indigo">{dia.etiqueta}</span>
@@ -61,17 +54,8 @@ export function CalendarioViaje({ dias, actividadesPorFecha, seleccionado, onEle
                     </span>
                   </span>
 
-                  {!compacto &&
-                    (actividadesPorFecha?.[dia.fecha] ?? []).slice(0, MAX_CHIPS).map((a) => {
-                      const c = colorActividad(a);
-                      return (
-                        <span key={a.id} className="block truncate rounded px-0.5 text-[8px] font-semibold leading-tight" style={{ background: c.fondo, color: c.texto }}>
-                          {a.titulo}
-                        </span>
-                      );
-                    })}
-                  {!compacto && (actividadesPorFecha?.[dia.fecha]?.length ?? 0) > MAX_CHIPS && (
-                    <span className="text-[8px] font-bold text-tinta2">+{(actividadesPorFecha?.[dia.fecha]?.length ?? 0) - MAX_CHIPS} más</span>
+                  {!compacto && titulosPorFecha?.[dia.fecha] && (
+                    <span className="line-clamp-3 text-[9px] font-semibold leading-tight text-tinta">{titulosPorFecha[dia.fecha]}</span>
                   )}
 
                   {dia.movimiento && (

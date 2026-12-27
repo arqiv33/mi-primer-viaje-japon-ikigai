@@ -83,7 +83,11 @@ export function normalizarDatos(raw: unknown): DatosItinerario {
     const ciudadValida = CIUDADES_PRINCIPALES.some((c) => c.id === d.ciudad);
     // Formato anterior: "paradas" en lugar de "actividades".
     const actividades = Array.isArray(d.actividades)
-      ? d.actividades.filter(esActividad).map((a) => ({ ...a, tipo: normalizarTipo(a.tipo) }))
+      ? d.actividades.filter(esActividad).map((a) => ({
+          ...a,
+          tipo: normalizarTipo(a.tipo),
+          medio: (a as { medio?: string }).medio === 'tren' ? 'tren-privado' : a.medio,
+        }))
       : Array.isArray(d.paradas)
         ? (d.paradas as Record<string, unknown>[]).map((p) => ({
             id: String(p.id ?? ''),
