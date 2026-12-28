@@ -31,6 +31,10 @@ npm run preview
 
 Las líneas y estaciones de Tokio, Osaka, Kioto, Nagoya e Hiroshima están en `src/data/catalogo-transporte.ts`. Se generaron desde los archivos `CATALOGO_MAESTRO_LINEAS_Y_ESTACIONES_*.xlsx`. Para actualizarlo, vuelve a generar ese archivo con los nuevos Excel.
 
+## Enlaces de Google Maps en actividades
+
+Si la nota de una actividad trae un enlace de Google Maps, la app muestra una vista previa del mapa. El mapa se carga desde Google; si el enlace es corto (maps.app.goo.gl) y no trae el nombre del lugar, se muestra solo la tarjeta con el enlace.
+
 ## Pantallas
 
 | Pantalla | Qué hace |

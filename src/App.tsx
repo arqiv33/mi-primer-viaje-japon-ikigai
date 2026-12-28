@@ -11,10 +11,10 @@ import { HospedajeScreen } from './features/hospedaje/HospedajeScreen';
 import { ExpensesScreen } from './features/expenses/ExpensesScreen';
 import { generarCodigo, esCodigoValido } from './lib/codigo';
 import { itinerarioDemo, itinerarioVacio, sinGastos, type DatosItinerario } from './lib/itinerario';
-import { sincronizarPlan } from './lib/plan';
+import { aplicarCambioDia, sincronizarPlan, type CambioDia } from './lib/plan';
 import { nuevoId } from './lib/actividades';
 import { backendConfigurado, guardarGastos, guardarItinerario, leerItinerario } from './services/itinerarios';
-import type { Actividad, CiudadPrincipalId, Ficha, Gasto, Hospedaje, RutaShinkansen } from './types/trip';
+import type { Actividad, Ficha, Gasto, Hospedaje, RutaShinkansen } from './types/trip';
 
 type EstadoCarga = 'cargando' | 'listo' | 'no-encontrado' | 'sin-conexion';
 
@@ -150,10 +150,10 @@ export default function App() {
     window.scrollTo({ top: 0 });
   }
 
-  function actualizarDia(indice: number, cambio: { ciudad?: CiudadPrincipalId; titulo?: string }) {
+  function actualizarDia(indice: number, cambio: CambioDia) {
     setDatos((d) => ({
       ...d,
-      plan: { ...d.plan, dias: d.plan.dias.map((dia, i) => (i === indice ? { ...dia, ...cambio } : dia)) },
+      plan: { ...d.plan, dias: d.plan.dias.map((dia, i) => (i === indice ? aplicarCambioDia(dia, cambio) : dia)) },
     }));
   }
 

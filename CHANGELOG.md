@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.3.0 · Mapas, cambio de ciudad, caminata y dinero en Japón
+
+- Actividades: si la nota trae un enlace de Google Maps, se muestra una vista previa del mapa. Tocar la dirección abre Google Maps en ese lugar.
+- ITI FULL, ficha del día: casilla de cambio de ciudad con ciudad inicial y ciudad final. Las líneas de transporte de ambas ciudades quedan disponibles, y el calendario muestra el cambio (por ejemplo OSA>KIO).
+- Nuevo tipo de actividad: Caminata a, con icono azul de persona caminando.
+- Gastos: recomendaciones de dinero en Japón al principio de la pestaña.
+
 ## 1.2.0 · Shinkansen y estaciones en el formulario de transporte
 
 - Transporte: se agrega el medio Shinkansen. Sus rutas y estaciones vienen de los catálogos de todas las ciudades.

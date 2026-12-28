@@ -22,6 +22,7 @@ const ETIQUETA_TITULO: Record<TipoActividad, string> = {
   alimentacion: 'Nombre del restaurante o comida',
   reserva: 'Nombre de la actividad bajo reserva',
   importante: 'Describe la actividad importante',
+  caminata: 'Destino de la caminata',
   libre: 'Escribe libremente',
 };
 
@@ -42,12 +43,13 @@ export function AgregarActividad({ dia, ficha, hospedajes, inicial, onGuardar, o
   const [error, setError] = useState('');
 
   const ciudad = dia.ciudad;
+  const ciudades = dia.cambio && dia.cambio.inicial !== dia.cambio.final ? [dia.cambio.inicial, dia.cambio.final] : [ciudad];
   const esTransporte = tipo === 'transporte';
-  const instancias = esTransporte ? instanciasDeMedio(medio, ciudad) : [];
+  const instancias = esTransporte ? instanciasDeMedio(medio, ciudades) : [];
   const hayCatalogo = instancias.length > 0;
   const rutas = nombresDeLinea(instancias);
   const instanciasFiltradas = nombreLinea ? instancias.filter((l) => l.nombre === nombreLinea) : instancias;
-  const conCiudad = medio === 'shinkansen';
+  const conCiudad = medio === 'shinkansen' || ciudades.length > 1;
   const etiquetaRuta = medio === 'shinkansen' ? 'Ruta de Shinkansen' : 'Línea';
   const rutaElegida = rutas.find((r) => r.nombre === nombreLinea);
 

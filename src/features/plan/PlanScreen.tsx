@@ -3,10 +3,12 @@ import { PageHeader, Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import { colorCiudad, etiquetaAeropuerto, nombreCiudad } from '../../data/catalogos';
 import { diaNumero, diaSemana, fechaCorta, fechaLarga } from '../../lib/format';
 import { contarDias } from '../../lib/plan';
-import type { Actividad, Hospedaje, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
+import type { Actividad, Hospedaje, Ficha, Plan } from '../../types/trip';
 import { DetalleDia } from './DetalleDia';
 import { CalendarioViaje } from '../calendario/CalendarioViaje';
 import { construirDias } from '../../lib/calendario';
+import { ABREVIATURA_CIUDAD } from '../../data/catalogos';
+import type { CambioDia } from '../../lib/plan';
 
 interface Props {
   plan: Plan;
@@ -15,7 +17,7 @@ interface Props {
   hechas: Set<string>;
   diaSeleccionado: number | null;
   onSeleccionarDia: (indice: number | null) => void;
-  onActualizarDia: (indice: number, cambio: { ciudad?: CiudadPrincipalId; titulo?: string }) => void;
+  onActualizarDia: (indice: number, cambio: CambioDia) => void;
   onAgregarActividad: (indice: number, actividad: Omit<Actividad, 'id'>) => void;
   onEliminarActividad: (indice: number, id: string) => void;
   onEditarActividad: (indice: number, id: string, a: Omit<Actividad, 'id'>) => void;
@@ -107,7 +109,12 @@ export function PlanScreen(props: Props) {
       <section className="mt-8 space-y-4 px-5">
         <Etiqueta>Calendario del viaje</Etiqueta>
         <CalendarioViaje
-          dias={construirDias(ficha)}
+          dias={construirDias(ficha).map((d) => {
+            const dia = plan.dias.find((x) => x.fecha === d.fecha);
+            return dia?.cambio && dia.cambio.inicial !== dia.cambio.final
+              ? { ...d, etiqueta: `${ABREVIATURA_CIUDAD[dia.cambio.inicial]}>${ABREVIATURA_CIUDAD[dia.cambio.final]}` }
+              : d;
+          })}
           titulosPorFecha={Object.fromEntries(plan.dias.map((d) => [d.fecha, d.titulo]))}
           onElegir={(fecha) => {
             const i = plan.dias.findIndex((d) => d.fecha === fecha);

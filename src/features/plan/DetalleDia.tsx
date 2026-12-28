@@ -6,10 +6,11 @@ import { ActividadItem } from '../../components/trip/ActividadItem';
 import { Button } from '../../components/ui/Button';
 import { Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import { campo } from '../ficha/controles';
-import { colorCiudad, etiquetaAeropuerto, kanjiCiudad, nombreCiudad } from '../../data/catalogos';
+import { CIUDADES_PRINCIPALES, colorCiudad, etiquetaAeropuerto, kanjiCiudad, nombreCiudad } from '../../data/catalogos';
 import { costoTransporteDelDia, opcionesCiudad } from '../../lib/actividades';
 import { yenes } from '../../lib/format';
-import type { Actividad, Hospedaje, CiudadPrincipalId, Ficha, Plan } from '../../types/trip';
+import type { Actividad, CiudadPrincipalId, Ficha, Hospedaje, Plan } from '../../types/trip';
+import type { CambioDia } from '../../lib/plan';
 import { AgregarActividad } from './AgregarActividad';
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
   hechas: Set<string>;
   onVolver: () => void;
   onSeleccionar: (indice: number) => void;
-  onActualizar: (cambio: { ciudad?: CiudadPrincipalId; titulo?: string }) => void;
+  onActualizar: (cambio: CambioDia) => void;
   onAgregar: (actividad: Omit<Actividad, 'id'>) => void;
   onEliminar: (id: string) => void;
   onEditar: (id: string, a: Omit<Actividad, 'id'>) => void;
@@ -109,20 +110,58 @@ export function DetalleDia({
         <Tarjeta className="space-y-4">
           <Etiqueta>Ficha del día</Etiqueta>
 
-          <label className="block space-y-1.5">
-            <span className="text-sm font-semibold text-tinta">Ciudad</span>
-            <select
-              className={campo}
-              value={dia.ciudad}
-              onChange={(e) => onActualizar({ ciudad: e.target.value as CiudadPrincipalId })}
-            >
-              {opciones.map((id) => (
-                <option key={id} value={id}>
-                  {nombreCiudad(id)}
-                </option>
-              ))}
-            </select>
+          <label className="flex items-center gap-3 rounded-xl bg-superficie px-4 py-3 text-sm font-semibold text-tinta">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-indigo"
+              checked={Boolean(dia.cambio)}
+              onChange={(e) => onActualizar({ cambio: e.target.checked ? { inicial: dia.ciudad, final: dia.ciudad } : null })}
+            />
+            Cambio de ciudad este día
           </label>
+
+          {dia.cambio ? (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block space-y-1.5">
+                <span className="text-sm font-semibold text-tinta">Ciudad inicial</span>
+                <select className={campo} value={dia.cambio.inicial} onChange={(e) => onActualizar({ cambio: { ...dia.cambio!, inicial: e.target.value as CiudadPrincipalId } })}>
+                  {CIUDADES_PRINCIPALES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-sm font-semibold text-tinta">Ciudad final</span>
+                <select
+                  className={campo}
+                  value={dia.cambio.final}
+                  onChange={(e) => {
+                    const v = e.target.value as CiudadPrincipalId;
+                    onActualizar({ ciudad: v, cambio: { ...dia.cambio!, final: v } });
+                  }}
+                >
+                  {CIUDADES_PRINCIPALES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : (
+            <label className="block space-y-1.5">
+              <span className="text-sm font-semibold text-tinta">Ciudad</span>
+              <select className={campo} value={dia.ciudad} onChange={(e) => onActualizar({ ciudad: e.target.value as CiudadPrincipalId })}>
+                {opciones.map((id) => (
+                  <option key={id} value={id}>
+                    {nombreCiudad(id)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <label className="block space-y-1.5">
             <span className="text-sm font-semibold text-tinta">Título del día</span>

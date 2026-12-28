@@ -212,6 +212,7 @@ export const TIPOS_ACTIVIDAD: readonly { id: TipoActividad; nombre: string }[] =
   { id: 'alimentacion', nombre: 'Restaurante o comida' },
   { id: 'reserva', nombre: 'Actividad bajo reserva' },
   { id: 'importante', nombre: 'Actividad importante' },
+  { id: 'caminata', nombre: 'Caminata a' },
   { id: 'libre', nombre: 'Escribir libremente' },
 ];
 
@@ -228,6 +229,7 @@ export const COLOR_TIPO_ACTIVIDAD: Record<TipoActividad, { fondo: string; texto:
   reserva: { fondo: '#3FA35B', texto: '#FFFFFF' },
   interes: { fondo: '#BFE3C0', texto: '#1C1E26' },
   libre: { fondo: '#E2DDD3', texto: '#1C1E26' },
+  caminata: { fondo: '#CFE2F7', texto: '#1F5FA8' },
 };
 
 const COLOR_TRANSPORTE_RESERVA = { fondo: '#5B9BD5', texto: '#FFFFFF' };

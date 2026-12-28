@@ -27,7 +27,13 @@ export type CiudadPrincipalId =
 export type TipoServicio = 'light' | 'full' | '';
 
 /** Tipos de actividad que se pueden agregar al día. */
-export type TipoActividad = 'interes' | 'transporte' | 'hospedaje' | 'alimentacion' | 'reserva' | 'importante' | 'libre';
+export type TipoActividad = 'interes' | 'transporte' | 'hospedaje' | 'alimentacion' | 'reserva' | 'importante' | 'caminata' | 'libre';
+
+/** Cambio de ciudad dentro de un día: ciudad de salida y ciudad de llegada. */
+export interface CambioCiudad {
+  inicial: CiudadPrincipalId;
+  final: CiudadPrincipalId;
+}
 
 /** Medios de transporte disponibles en un trayecto. */
 export type MedioTransporte = 'metro' | 'tren-jr' | 'shinkansen' | 'tren-privado' | 'bus' | 'ferry' | 'teleferico' | 'funicular';
@@ -68,6 +74,8 @@ export interface DiaViaje {
   ciudad: CiudadPrincipalId;
   titulo: string;
   actividades: Actividad[];
+  /** Si el día es cambio de ciudad: ciudades inicial y final. */
+  cambio?: CambioCiudad;
 }
 
 /** Plan del viaje: se ajusta solo con la llegada y la salida de la Ficha. */

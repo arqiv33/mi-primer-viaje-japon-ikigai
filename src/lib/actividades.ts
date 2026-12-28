@@ -31,13 +31,14 @@ const NOMBRES_TIPO: Record<TipoActividad, string> = {
   alimentacion: 'Restaurante o comida',
   reserva: 'Actividad bajo reserva',
   importante: 'Actividad importante',
+  caminata: 'Caminata a',
   libre: 'Nota libre',
 };
 
 /** Convierte un tipo guardado con una versión anterior al tipo actual. */
 export function normalizarTipo(tipo: unknown): TipoActividad {
   if (tipo === 'camino') return 'interes';
-  const validos: TipoActividad[] = ['interes', 'transporte', 'hospedaje', 'alimentacion', 'reserva', 'importante', 'libre'];
+  const validos: TipoActividad[] = ['interes', 'transporte', 'hospedaje', 'alimentacion', 'reserva', 'importante', 'caminata', 'libre'];
   return validos.includes(tipo as TipoActividad) ? (tipo as TipoActividad) : 'libre';
 }
 

@@ -71,11 +71,12 @@ const todasLasLineas = (): LineaCatalogo[] => (Object.values(CATALOGO_TRANSPORTE
  * Instancias de línea del catálogo para un medio.
  * Metro, Tren JR y Tren privado usan la ciudad del día. Shinkansen recorre todas las ciudades del catálogo.
  */
-export function instanciasDeMedio(medio: MedioTransporte | undefined, ciudad: string): LineaCatalogo[] {
+export function instanciasDeMedio(medio: MedioTransporte | undefined, ciudades: string[]): LineaCatalogo[] {
   if (medio === 'shinkansen') return todasLasLineas().filter((l) => l.categoria === 'Shinkansen');
-  if (medio === 'metro') return catalogoDe(ciudad).filter((l) => l.categoria === 'Metro' || l.categoria === 'Metro / AGT');
-  if (medio === 'tren-jr') return catalogoDe(ciudad).filter((l) => l.categoria === 'Tren JR');
-  if (medio === 'tren-privado') return catalogoDe(ciudad).filter((l) => l.grupo === 'tren-privado');
+  const deCiudades = (filtro: (l: LineaCatalogo) => boolean) => ciudades.flatMap((c) => catalogoDe(c).filter(filtro));
+  if (medio === 'metro') return deCiudades((l) => l.categoria === 'Metro' || l.categoria === 'Metro / AGT');
+  if (medio === 'tren-jr') return deCiudades((l) => l.categoria === 'Tren JR');
+  if (medio === 'tren-privado') return deCiudades((l) => l.grupo === 'tren-privado');
   return [];
 }
 

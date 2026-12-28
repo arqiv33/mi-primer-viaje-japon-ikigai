@@ -97,11 +97,14 @@ export function normalizarDatos(raw: unknown): DatosItinerario {
             nota: String(p.detalle ?? p.nota ?? ''),
           }))
         : [];
+    const c = d.cambio as { inicial?: string; final?: string } | undefined;
+    const cambioValido = c && CIUDADES_PRINCIPALES.some((x) => x.id === c.inicial) && CIUDADES_PRINCIPALES.some((x) => x.id === c.final);
     return {
       fecha: String(d.fecha ?? ''),
       ciudad: ciudadValida ? (d.ciudad as DiaViaje['ciudad']) : 'tokio',
       titulo: String(d.titulo ?? ''),
       actividades,
+      ...(cambioValido ? { cambio: { inicial: c!.inicial as DiaViaje['ciudad'], final: c!.final as DiaViaje['ciudad'] } } : {}),
     };
   });
 

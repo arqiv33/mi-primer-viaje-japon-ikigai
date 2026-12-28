@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { PageHeader, Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import { Button } from '../../components/ui/Button';
+import { RecomendacionesDinero } from './RecomendacionesDinero';
 import { campo } from '../ficha/controles';
 import { CATEGORIAS_GASTO, nombreCiudad, nombreCategoria } from '../../data/catalogos';
 import { fechaCorta, yenes } from '../../lib/format';
@@ -63,6 +64,8 @@ export function ExpensesScreen({ dias, diaInicial, gastos, onAnadir, onBorrar }:
       <PageHeader titulo="Gastos" subtitulo="Registra los gastos de cada día. Todo en yenes." />
 
       <div className="space-y-4 px-5 pb-8">
+        <RecomendacionesDinero />
+
         {/* Registrar gasto */}
         <Tarjeta className="space-y-4">
           <Etiqueta>Registrar gasto</Etiqueta>

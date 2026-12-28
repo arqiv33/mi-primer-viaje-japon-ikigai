@@ -1,6 +1,6 @@
 import { ciudadDeAeropuerto } from '../data/catalogos';
 import { ciudadDeLight } from './light';
-import type { CiudadPrincipalId, DiaViaje, Ficha, Plan } from '../types/trip';
+import type { CambioCiudad, CiudadPrincipalId, DiaViaje, Ficha, Plan } from '../types/trip';
 
 /** Duración máxima que admite el plan. */
 export const MAX_DIAS = 60;
@@ -73,9 +73,27 @@ export function sincronizarPlan(ficha: Ficha, previo: Plan): Plan {
     if (nuevo && i === lista.length - 1 && ciudadSalida) return { ...d, ciudad: ciudadSalida };
     // El itinerario ligero manda sobre las ciudades de los días que cubre.
     const ciudadLight = ciudadDeLight(d.fecha, ficha.itinerarioLight ?? []);
-    if (ciudadLight) return { ...d, ciudad: ciudadLight };
+    if (ciudadLight && !d.cambio) return { ...d, ciudad: ciudadLight };
     return d;
   });
 
   return { inicio: llegada.fecha, fin: salida.fecha, dias };
+}
+
+/** Cambios que se pueden hacer a un día desde su ficha. */
+export interface CambioDia {
+  ciudad?: CiudadPrincipalId;
+  titulo?: string;
+  /** undefined: no cambia. null: quitar el cambio de ciudad. */
+  cambio?: CambioCiudad | null;
+}
+
+/** Aplica los cambios de la ficha del día sin tocar lo demás. */
+export function aplicarCambioDia(dia: DiaViaje, c: CambioDia): DiaViaje {
+  const nuevo: DiaViaje = { ...dia };
+  if (c.ciudad) nuevo.ciudad = c.ciudad;
+  if (c.titulo !== undefined) nuevo.titulo = c.titulo;
+  if (c.cambio === null) delete nuevo.cambio;
+  else if (c.cambio !== undefined) nuevo.cambio = c.cambio;
+  return nuevo;
 }
