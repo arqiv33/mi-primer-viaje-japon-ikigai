@@ -276,7 +276,15 @@ export default function App() {
         onCopiar={copiar}
       />
 
-      {pantalla === 'ficha' && <FichaScreen ficha={datos.ficha} onCambiar={cambiarFicha} />}
+      {pantalla === 'ficha' && (
+        <FichaScreen
+          ficha={datos.ficha}
+          plan={plan}
+          hospedajes={datos.hospedajes}
+          rutasJr={datos.jrpass.rutas}
+          onCambiar={cambiarFicha}
+        />
+      )}
 
       {pantalla === 'plan' && (
         <PlanScreen

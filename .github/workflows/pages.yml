@@ -32,6 +32,9 @@ jobs:
 
       - name: Compilar la webapp
         run: npm run build
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
+          VITE_GOOGLE_MAPS_MAP_ID: ${{ vars.VITE_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID' }}
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5

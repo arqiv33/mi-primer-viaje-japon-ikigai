@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 1.4.0 · Mapa del viaje con Google Maps y pines automáticos
+
+- Ficha, Mapa del viaje: mapa interactivo de Google Maps con pines automáticos y coloreados para hospedajes, estaciones (ITI FULL y JRPASS), puntos de interés, atracciones y ciudades.
+- Mapa del viaje: filtros por categoría con contadores en vivo, filtro por día del viaje, botón Ajustar vista, tarjetas emergentes con enlace directo a Google Maps y lista sincronizada debajo del mapa.
+- Mapa del viaje: selector superior para alternar entre Google Maps y el mapa de regiones en pixel art (disponible sin conexión).
+- Compatible con modo cliente (?espejo=1) y extracción directa de coordenadas desde enlaces de Google Maps pegados en hospedajes o notas.
+
 ## 1.3.0 · Mapas, cambio de ciudad, caminata y dinero en Japón
 
 - Actividades: si la nota trae un enlace de Google Maps, se muestra una vista previa del mapa. Tocar la dirección abre Google Maps en ese lugar.

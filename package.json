@@ -1,18 +1,22 @@
 {
   "name": "mi-primer-viaje-japon-ikigai",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Webapp de viaje a Japón: plan, traducción, transporte, alojamientos y gastos, pensada para usarse sin internet.",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "server": "node server.js --port=3001",
+    "start": "node server.js"
   },
   "dependencies": {
     "@fontsource/inter": "^5.0.20",
     "@fontsource/noto-sans-jp": "^5.0.20",
+    "@vis.gl/react-google-maps": "^1.10.2",
+    "express": "^5.3.0",
     "lucide-react": "^0.383.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

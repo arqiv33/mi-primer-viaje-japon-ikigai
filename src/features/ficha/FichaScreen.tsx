@@ -1,3 +1,5 @@
+import { useMemo, useState } from 'react';
+import { Map as MapIcon, MapPin } from 'lucide-react';
 import { PageHeader, Etiqueta, Tarjeta } from '../../components/ui/Typography';
 import {
   ATRACCIONES,
@@ -8,17 +10,22 @@ import {
   etiquetaAeropuerto,
   etiquetaAtraccion,
 } from '../../data/catalogos';
-import type { Ficha, TipoServicio } from '../../types/trip';
+import type { Ficha, Hospedaje, Plan, RutaShinkansen, TipoServicio } from '../../types/trip';
 import { EDAD_ADULTO, MAX_PAX, adultosDe, ajustarMenores, ajustarPax, ciudadesDelMapa } from '../../lib/ficha';
 import { fechaLarga } from '../../lib/format';
+import { construirPinesViaje } from '../../lib/pinesMapa';
 import { campo, Chip, Interruptor, Stepper } from './controles';
 import { SeccionVuelo } from './SeccionVuelo';
 import { MapaJapon } from './MapaJapon';
+import { MapaGoogleViaje } from './MapaGoogleViaje';
 import { RecomendacionesIkigai } from './RecomendacionesIkigai';
 import { ItinerarioLight } from './ItinerarioLight';
 
 interface Props {
   ficha: Ficha;
+  plan?: Plan;
+  hospedajes?: Hospedaje[];
+  rutasJr?: RutaShinkansen[];
   onCambiar: (f: Ficha) => void;
 }
 
@@ -33,10 +40,15 @@ function soloEdad(valor: string): string {
 }
 
 /** Ficha de la persona viajera: datos, vuelos, intereses, ciudades, mapa, recomendaciones y notas. */
-export function FichaScreen({ ficha, onCambiar }: Props) {
+export function FichaScreen({ ficha, plan, hospedajes, rutasJr, onCambiar }: Props) {
+  const [vistaMapa, setVistaMapa] = useState<'google' | 'regiones'>('google');
   const set = <K extends keyof Ficha>(clave: K, valor: Ficha[K]) => onCambiar({ ...ficha, [clave]: valor });
 
   const { elegidas, porAtraccion } = ciudadesDelMapa(ficha);
+  const pinesViaje = useMemo(
+    () => construirPinesViaje({ ficha, plan, hospedajes, rutasJr }),
+    [ficha, plan, hospedajes, rutasJr],
+  );
   const servicio = SERVICIOS.find((s) => s.id === ficha.servicio);
   const reservas = ATRACCIONES.filter((a) => a.tipo === 'reserva');
   const experiencias = ATRACCIONES.filter((a) => a.tipo === 'experiencia');
@@ -272,8 +284,41 @@ export function FichaScreen({ ficha, onCambiar }: Props) {
 
         {/* Mapa */}
         <Tarjeta className="space-y-4">
-          <Etiqueta>Mapa del viaje</Etiqueta>
-          <MapaJapon elegidas={[...elegidas]} porAtraccion={[...porAtraccion]} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Etiqueta>Mapa del viaje</Etiqueta>
+            <div className="inline-flex rounded-full border border-borde bg-superficie p-0.5" role="tablist" aria-label="Vista del mapa">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={vistaMapa === 'google'}
+                onClick={() => setVistaMapa('google')}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  vistaMapa === 'google' ? 'bg-indigo text-indigo-texto shadow-sm' : 'text-tinta2 hover:text-tinta'
+                }`}
+              >
+                <MapPin size={13} aria-hidden="true" />
+                Google Maps
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={vistaMapa === 'regiones'}
+                onClick={() => setVistaMapa('regiones')}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                  vistaMapa === 'regiones' ? 'bg-indigo text-indigo-texto shadow-sm' : 'text-tinta2 hover:text-tinta'
+                }`}
+              >
+                <MapIcon size={13} aria-hidden="true" />
+                Regiones
+              </button>
+            </div>
+          </div>
+
+          {vistaMapa === 'google' ? (
+            <MapaGoogleViaje pines={pinesViaje} totalDias={plan?.dias.length ?? 0} />
+          ) : (
+            <MapaJapon elegidas={[...elegidas]} porAtraccion={[...porAtraccion]} />
+          )}
         </Tarjeta>
 
         {/* Recomendaciones debajo del mapa */}

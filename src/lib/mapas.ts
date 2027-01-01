@@ -40,3 +40,47 @@ export function datosMapa(url: string): { nombre: string; embed: string } {
   const embed = consulta ? `https://www.google.com/maps?q=${encodeURIComponent(consulta)}&output=embed` : '';
   return { nombre, embed };
 }
+
+/**
+ * Extrae coordenadas { lat, lng } si ya vienen explícitas en un enlace de Google Maps
+ * (!3dLAT!4dLNG del pin exacto, @lat,lng del centro o parámetros q/query/ll).
+ */
+export function coordenadasEnUrlMaps(url: string): { lat: number; lng: number } | null {
+  if (!url || !url.trim()) return null;
+  const esValida = (lat: number, lng: number) =>
+    Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+
+  // Coordenadas exactas del marcador en URLs de Google Maps (!3dLAT!4dLNG).
+  const pin = url.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if (pin) {
+    const lat = Number(pin[1]);
+    const lng = Number(pin[2]);
+    if (esValida(lat, lng)) return { lat, lng };
+  }
+
+  // Centro del mapa en la URL (@LAT,LNG).
+  const centro = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (centro) {
+    const lat = Number(centro[1]);
+    const lng = Number(centro[2]);
+    if (esValida(lat, lng)) return { lat, lng };
+  }
+
+  // Parámetros ?q=LAT,LNG, ?query=LAT,LNG o ?ll=LAT,LNG.
+  try {
+    const u = new URL(url);
+    for (const clave of ['q', 'query', 'll']) {
+      const val = u.searchParams.get(clave);
+      const m = val?.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);
+      if (m) {
+        const lat = Number(m[1]);
+        const lng = Number(m[2]);
+        if (esValida(lat, lng)) return { lat, lng };
+      }
+    }
+  } catch {
+    // No es URL válida.
+  }
+  return null;
+}
+
